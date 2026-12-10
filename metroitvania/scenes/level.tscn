@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://dfi5mvt3euw26"]
+
+[ext_resource type="PackedScene" uid="uid://brvl15i3ewqle" path="res://scenes/player.tscn" id="1_2q6dc"]
+[ext_resource type="Script" uid="uid://cseny6yqog1i" path="res://scripts/camera_rig.gd" id="2_w7c3h"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rd3vj"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_2q6dc"]
+sky_material = SubResource("ProceduralSkyMaterial_rd3vj")
+
+[sub_resource type="Environment" id="Environment_w7c3h"]
+background_mode = 2
+sky = SubResource("Sky_2q6dc")
+glow_enabled = true
+
+[sub_resource type="Curve" id="Curve_klq6b"]
+_data = [Vector2(0.49802375, 0.53246754), 0.0, 0.0, 0, 0]
+point_count = 1
+
+[sub_resource type="CurveTexture" id="CurveTexture_ppgk2"]
+curve = SubResource("Curve_klq6b")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w8frs"]
+metallic = 1.0
+metallic_texture = SubResource("CurveTexture_ppgk2")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_3vyb7"]
+material = SubResource("StandardMaterial3D_w8frs")
+
+[node name="Node3D" type="Node3D" unique_id=566417159]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1754133833]
+environment = SubResource("Environment_w7c3h")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=180091348]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 0.605
+shadow_enabled = true
+
+[node name="CharacterBody3D" parent="." unique_id=339369695 instance=ExtResource("1_2q6dc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4088659, 0)
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=675953285 node_paths=PackedStringArray("target")]
+script = ExtResource("2_w7c3h")
+target = NodePath("../CharacterBody3D")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=1051903045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4088659, 5.615)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1639225019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
+use_collision = true
+size = Vector3(89, 1, 6)
+
+[node name="CSGBox3D4" type="CSGBox3D" parent="." unique_id=134427338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 4, 0)
+use_collision = true
+size = Vector3(6, 1, 6)
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="." unique_id=966761891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 4, 0)
+use_collision = true
+size = Vector3(6, 1, 6)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=712423331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 10, 0)
+use_collision = true
+size = Vector3(23, 1, 6)
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="." unique_id=2001845924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 5, 0)
+use_collision = true
+size = Vector3(8, 1, 6)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=746306223]
+transform = Transform3D(41, 0, 0, 0, -4.371142e-08, -22.619999, 0, 1.0000007, -9.887515e-07, 0, 10, -10)
+mesh = SubResource("PlaneMesh_3vyb7")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=1783909734]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 9, 0)
+light_color = Color(0.76059586, 0.55566025, 0.4171417, 1)
+light_energy = 40.765
+light_indirect_energy = 16.0
+spot_range = 12.0
+spot_angle = 32.251827
