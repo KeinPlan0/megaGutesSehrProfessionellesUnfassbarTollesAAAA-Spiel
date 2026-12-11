@@ -76,6 +76,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 10.175, 0)
 use_collision = true
 size = Vector3(23, 1, 6)
 
+[node name="CSGBox3D12" type="CSGBox3D" parent="." unique_id=429447490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.16, 16.175, 0)
+use_collision = true
+size = Vector3(23, 1, 6)
+
+[node name="CSGBox3D15" type="CSGBox3D" parent="." unique_id=983793897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.16, 38.175, 0)
+use_collision = true
+size = Vector3(23, 1, 6)
+
+[node name="CSGBox3D13" type="CSGBox3D" parent="." unique_id=529659336]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -33.16, 27.175, 0)
+use_collision = true
+size = Vector3(23, 1, 6)
+
+[node name="CSGBox3D14" type="CSGBox3D" parent="." unique_id=58049421]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -25.16, 29.675, 0)
+use_collision = true
+size = Vector3(18, 1, 6)
+
 [node name="CSGBox3D3" type="CSGBox3D" parent="." unique_id=2001845924]
 transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 28.05737, 12.25, 0)
 use_collision = true
@@ -90,6 +110,16 @@ size = Vector3(52, 1, 6)
 transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 79.62436, 12, 0)
 use_collision = true
 size = Vector3(13, 1, 6)
+
+[node name="CSGBox3D10" type="CSGBox3D" parent="." unique_id=1853882066]
+transform = Transform3D(-5.9604645e-08, -1, 0, 1, -5.9604645e-08, 0, 0, 0, 1, 104.62436, 24, 0)
+use_collision = true
+size = Vector3(48, 1, 6)
+
+[node name="CSGBox3D11" type="CSGBox3D" parent="." unique_id=1296922325]
+transform = Transform3D(1, -1.5893256e-08, 0, 1.5893256e-08, 1, 0, 0, 0, 1, 68.62436, 32, 0)
+use_collision = true
+size = Vector3(48, 1, 6)
 
 [node name="CSGBox3D6" type="CSGBox3D" parent="." unique_id=591179499]
 transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, 62.53109, 17.25, 0)
@@ -107,9 +137,6 @@ light_energy = 40.765
 light_indirect_energy = 16.0
 spot_range = 12.0
 spot_angle = 32.251827
-
-[node name="CSGSphere3D" type="CSGSphere3D" parent="." unique_id=1334364678]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 20, 0)
 
 [node name="DebugUI" parent="." unique_id=939972146 node_paths=PackedStringArray("player") instance=ExtResource("3_w8frs")]
 player = NodePath("../CharacterBody3D")

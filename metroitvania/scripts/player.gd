@@ -3,21 +3,28 @@ extends CharacterBody3D
 const SPEED := 10.0
 const JUMP_VELOCITY := 18.0
 const COYOTE_TIME := 0.1
+const MAX_AIR_JUMPS := 1
 const MIN_SLIDE_SPEED := 6.0
 const CROUCH_SPEED := 5.0
-const SLIDE_FRICTION := 8.0
+const SLIDE_FRICTION := 6.0
 const STAND_HEIGHT := 2.0
 const CROUCH_HEIGHT := 1.0
 const ACCELERATION := 100.0
 const DECELERATION := 100.0
 const GRAVITY_MULTIPLIER := 3.0
-const MAX_SLIDE_SPEED := 30.0
+const SLIDE_GRAVITY_MULTIPLIER := 6.0
+const MAX_SLIDE_SPEED := 40.0
 const DRAG := 5.0
+const SLIDE_BOOST := 2.5
+const WALL_JUMP_BOOST := 5.0
+const WALL_COYOTE_TIME := 0.3
 
 var coyote_timer := 0.0
+var air_jumps := MAX_AIR_JUMPS
 var is_crouching := false
 var is_sliding := false
-var slide_speed := 1.5
+var wall_coyote_timer := 0.0
+var wall_normal_x := 0.0
 
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var visuals: Node3D = $Node3D
@@ -32,33 +39,56 @@ func _physics_process(delta: float) -> void:
 
 	coyote_timer = COYOTE_TIME if is_on_floor() else coyote_timer - delta
 
-	if Input.is_action_just_pressed("jump") and coyote_timer > 0.0:
-		velocity.y = JUMP_VELOCITY
-		coyote_timer = 0.0
+	if is_on_floor():
+		air_jumps = MAX_AIR_JUMPS
+
+	if is_on_wall_only() and absf(get_wall_normal().y) < 0.1 and absf(get_wall_normal().x) > 0.5:
+		wall_coyote_timer = WALL_COYOTE_TIME
+		wall_normal_x = signf(get_wall_normal().x)
+	else:
+		wall_coyote_timer -= delta
+
+	if Input.is_action_just_pressed("jump"):
+		if wall_coyote_timer > 0.0 and not is_on_floor():
+			var speed := Vector2(velocity.x, velocity.y).length() + WALL_JUMP_BOOST
+			var launch := Vector2(wall_normal_x, 1.0).normalized()
+			velocity.x = launch.x * speed
+			velocity.y = launch.y * speed
+			wall_coyote_timer = 0.0
+			is_sliding = false
+		elif coyote_timer > 0.0:
+			velocity.y = JUMP_VELOCITY
+			coyote_timer = 0.0
+		elif air_jumps > 0:
+			velocity.y = JUMP_VELOCITY
+			air_jumps -= 1
 
 	var input_axis := Input.get_axis("move_left", "move_right")
 	var wants_crouch := Input.is_action_pressed("crouch")
 
-	var downhill := Vector3.ZERO
+	var downhill_x := 0.0
+	var slide_pull_x := 0.0
 	if is_on_floor():
 		var normal := get_floor_normal()
-		var gravity := get_gravity() * GRAVITY_MULTIPLIER
-		downhill = gravity - normal * gravity.dot(normal)
+		var gravity := get_gravity()
+		var along := gravity - normal * gravity.dot(normal)
+		downhill_x = along.x * GRAVITY_MULTIPLIER
+		slide_pull_x = along.x * SLIDE_GRAVITY_MULTIPLIER
 
-	if wants_crouch and is_on_floor() and not is_sliding and (absf(velocity.x) > MIN_SLIDE_SPEED or absf(downhill.x) > SLIDE_FRICTION):
+	if wants_crouch and is_on_floor() and not is_sliding and (absf(velocity.x) > MIN_SLIDE_SPEED or absf(downhill_x) > SLIDE_FRICTION):
 		is_sliding = true
 		is_crouching = true
-		if absf(velocity.x) > MIN_SLIDE_SPEED:
-			velocity.x *= slide_speed
+		if absf(velocity.x) > MIN_SLIDE_SPEED and absf(velocity.x) <= SPEED:
+			velocity.x *= SLIDE_BOOST
 
 	if is_sliding:
-		velocity.x += downhill.x * delta
+		velocity.x += slide_pull_x * delta
 		velocity.x = move_toward(velocity.x, 0.0, SLIDE_FRICTION * delta)
 		velocity.x = clampf(velocity.x, -MAX_SLIDE_SPEED, MAX_SLIDE_SPEED)
 		velocity.z = 0.0
 
 		var current_horiz_speed := Vector2(velocity.x, velocity.z).length()
-		if (current_horiz_speed <= CROUCH_SPEED and absf(downhill.x) <= SLIDE_FRICTION) or not is_on_floor() or not wants_crouch:
+		if (current_horiz_speed <= CROUCH_SPEED and absf(downhill_x) <= SLIDE_FRICTION) or not is_on_floor() or not wants_crouch:
 			is_sliding = false
 			is_crouching = wants_crouch
 	else:
