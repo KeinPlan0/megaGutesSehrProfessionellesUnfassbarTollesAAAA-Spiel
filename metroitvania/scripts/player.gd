@@ -11,6 +11,8 @@ const CROUCH_HEIGHT := 1.0
 const ACCELERATION := 100.0
 const DECELERATION := 100.0
 const GRAVITY_MULTIPLIER := 3.0
+const MAX_SLIDE_SPEED := 30.0
+const DRAG := 5.0
 
 var coyote_timer := 0.0
 var is_crouching := false
@@ -22,6 +24,7 @@ var slide_speed := 1.5
 
 func _ready() -> void:
 	collision_shape.shape = collision_shape.shape.duplicate()
+	floor_snap_length = 1.0
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -36,24 +39,38 @@ func _physics_process(delta: float) -> void:
 	var input_axis := Input.get_axis("move_left", "move_right")
 	var wants_crouch := Input.is_action_pressed("crouch")
 
-	if wants_crouch and is_on_floor() and not is_sliding and absf(velocity.x) > MIN_SLIDE_SPEED:
+	var downhill := Vector3.ZERO
+	if is_on_floor():
+		var normal := get_floor_normal()
+		var gravity := get_gravity() * GRAVITY_MULTIPLIER
+		downhill = gravity - normal * gravity.dot(normal)
+
+	if wants_crouch and is_on_floor() and not is_sliding and (absf(velocity.x) > MIN_SLIDE_SPEED or absf(downhill.x) > SLIDE_FRICTION):
 		is_sliding = true
 		is_crouching = true
-		velocity.x *= slide_speed
+		if absf(velocity.x) > MIN_SLIDE_SPEED:
+			velocity.x *= slide_speed
 
 	if is_sliding:
+		velocity.x += downhill.x * delta
 		velocity.x = move_toward(velocity.x, 0.0, SLIDE_FRICTION * delta)
+		velocity.x = clampf(velocity.x, -MAX_SLIDE_SPEED, MAX_SLIDE_SPEED)
 		velocity.z = 0.0
 
 		var current_horiz_speed := Vector2(velocity.x, velocity.z).length()
-		if current_horiz_speed <= CROUCH_SPEED or not is_on_floor() or not wants_crouch:
+		if (current_horiz_speed <= CROUCH_SPEED and absf(downhill.x) <= SLIDE_FRICTION) or not is_on_floor() or not wants_crouch:
 			is_sliding = false
 			is_crouching = wants_crouch
 	else:
 		is_crouching = wants_crouch
-		var target_speed := CROUCH_SPEED if is_crouching else SPEED
-		var accel := DECELERATION if input_axis == 0.0 else ACCELERATION
-		velocity.x = move_toward(velocity.x, input_axis * target_speed, accel * delta)
+		if is_on_floor():
+			var target_speed := CROUCH_SPEED if is_crouching else SPEED
+			var target_x := input_axis * target_speed
+			var overspeed := absf(velocity.x) > absf(target_x) and signf(velocity.x) == signf(input_axis) and input_axis != 0.0
+			var accel := DRAG if overspeed else (DECELERATION if input_axis == 0.0 else ACCELERATION)
+			velocity.x = move_toward(velocity.x, target_x, accel * delta)
+		elif input_axis != 0.0 and (signf(velocity.x) != signf(input_axis) or absf(velocity.x) < SPEED):
+			velocity.x = move_toward(velocity.x, input_axis * SPEED, ACCELERATION * delta)
 		velocity.z = 0.0
 
 	_apply_crouch_shape()
