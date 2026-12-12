@@ -17,9 +17,10 @@ const MAX_SLIDE_SPEED := 40.0
 const DRAG := 5.0
 const SLIDE_BOOST := 2.5
 const WALL_JUMP_BOOST := 10.0
-const WALL_JUMP_MIN_SPEED := 24.0
-const WALL_COYOTE_TIME := 0.3
+const WALL_JUMP_UP := 18.0
+const WALL_COYOTE_TIME := 0.5
 const WALL_JUMP_LOCK_TIME := 0.1
+const JUMP_BUFFER_TIME := 0.15
 
 var coyote_timer := 0.0
 var air_jumps := MAX_AIR_JUMPS
@@ -30,6 +31,8 @@ var wall_normal_x := 0.0
 var wall_jump_lock_timer := 0.0
 var last_wall_side := 0.0
 var approach_speed := 0.0
+var jump_buffer_timer := 0.0
+var jump_buffer_waited := false
 
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var visuals: Node3D = $Node3D
@@ -47,6 +50,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		air_jumps = MAX_AIR_JUMPS
 		last_wall_side = 0.0
+		jump_buffer_waited = false
 
 	if not is_on_wall():
 		approach_speed = Vector2(velocity.x, velocity.y).length()
@@ -59,22 +63,47 @@ func _physics_process(delta: float) -> void:
 
 	wall_jump_lock_timer -= delta
 
+	var wall_ahead_x := 0.0
+	if not is_on_floor() and wall_coyote_timer <= 0.0 and velocity.x != 0.0:
+		var probe_x := absf(velocity.x) * JUMP_BUFFER_TIME
+		if test_move(global_transform, Vector3(signf(velocity.x) * probe_x, 0.0, 0.0)):
+			wall_ahead_x = -signf(velocity.x)
+
 	if Input.is_action_just_pressed("jump"):
+		jump_buffer_timer = JUMP_BUFFER_TIME
+		jump_buffer_waited = false
+	else:
+		jump_buffer_timer -= delta
+
+	if jump_buffer_timer > 0.0:
 		if wall_coyote_timer > 0.0 and not is_on_floor() and wall_normal_x != last_wall_side:
-			var speed := minf(maxf(approach_speed + WALL_JUMP_BOOST, WALL_JUMP_MIN_SPEED), MAX_SLIDE_SPEED)
-			var launch := Vector2(wall_normal_x, 1.0).normalized()
-			velocity.x = launch.x * speed
-			velocity.y = launch.y * speed
+			var speed_x := minf(approach_speed + WALL_JUMP_BOOST, MAX_SLIDE_SPEED)
+			var entry := Vector2(velocity.x, velocity.y)
+			velocity.x = wall_normal_x * speed_x
+			velocity.y = WALL_JUMP_UP
+			print("walljump side=", wall_normal_x, " entry=", entry, " approach=", snappedf(approach_speed, 0.1), " launch=", Vector2(velocity.x, velocity.y))
 			wall_coyote_timer = 0.0
 			wall_jump_lock_timer = WALL_JUMP_LOCK_TIME
 			last_wall_side = wall_normal_x
 			is_sliding = false
+			jump_buffer_timer = 0.0
+			jump_buffer_waited = false
 		elif coyote_timer > 0.0:
 			velocity.y = JUMP_VELOCITY
 			coyote_timer = 0.0
-		elif air_jumps > 0:
+			jump_buffer_timer = 0.0
+			jump_buffer_waited = false
+		elif air_jumps > 0 and (wall_ahead_x == 0.0 or wall_ahead_x == last_wall_side):
 			velocity.y = JUMP_VELOCITY
 			air_jumps -= 1
+			jump_buffer_timer = 0.0
+			jump_buffer_waited = false
+		elif wall_ahead_x != 0.0:
+			jump_buffer_waited = true
+	elif jump_buffer_waited and air_jumps > 0:
+		velocity.y = JUMP_VELOCITY
+		air_jumps -= 1
+		jump_buffer_waited = false
 
 	var input_axis := Input.get_axis("move_left", "move_right")
 	var wants_crouch := Input.is_action_pressed("crouch")
