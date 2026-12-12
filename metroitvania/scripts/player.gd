@@ -16,8 +16,10 @@ const SLIDE_GRAVITY_MULTIPLIER := 6.0
 const MAX_SLIDE_SPEED := 40.0
 const DRAG := 5.0
 const SLIDE_BOOST := 2.5
-const WALL_JUMP_BOOST := 5.0
+const WALL_JUMP_BOOST := 10.0
+const WALL_JUMP_MIN_SPEED := 24.0
 const WALL_COYOTE_TIME := 0.3
+const WALL_JUMP_LOCK_TIME := 0.1
 
 var coyote_timer := 0.0
 var air_jumps := MAX_AIR_JUMPS
@@ -25,6 +27,9 @@ var is_crouching := false
 var is_sliding := false
 var wall_coyote_timer := 0.0
 var wall_normal_x := 0.0
+var wall_jump_lock_timer := 0.0
+var last_wall_side := 0.0
+var approach_speed := 0.0
 
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var visuals: Node3D = $Node3D
@@ -41,6 +46,10 @@ func _physics_process(delta: float) -> void:
 
 	if is_on_floor():
 		air_jumps = MAX_AIR_JUMPS
+		last_wall_side = 0.0
+
+	if not is_on_wall():
+		approach_speed = Vector2(velocity.x, velocity.y).length()
 
 	if is_on_wall_only() and absf(get_wall_normal().y) < 0.1 and absf(get_wall_normal().x) > 0.5:
 		wall_coyote_timer = WALL_COYOTE_TIME
@@ -48,13 +57,17 @@ func _physics_process(delta: float) -> void:
 	else:
 		wall_coyote_timer -= delta
 
+	wall_jump_lock_timer -= delta
+
 	if Input.is_action_just_pressed("jump"):
-		if wall_coyote_timer > 0.0 and not is_on_floor():
-			var speed := Vector2(velocity.x, velocity.y).length() + WALL_JUMP_BOOST
+		if wall_coyote_timer > 0.0 and not is_on_floor() and wall_normal_x != last_wall_side:
+			var speed := minf(maxf(approach_speed + WALL_JUMP_BOOST, WALL_JUMP_MIN_SPEED), MAX_SLIDE_SPEED)
 			var launch := Vector2(wall_normal_x, 1.0).normalized()
 			velocity.x = launch.x * speed
 			velocity.y = launch.y * speed
 			wall_coyote_timer = 0.0
+			wall_jump_lock_timer = WALL_JUMP_LOCK_TIME
+			last_wall_side = wall_normal_x
 			is_sliding = false
 		elif coyote_timer > 0.0:
 			velocity.y = JUMP_VELOCITY
@@ -99,7 +112,7 @@ func _physics_process(delta: float) -> void:
 			var overspeed := absf(velocity.x) > absf(target_x) and signf(velocity.x) == signf(input_axis) and input_axis != 0.0
 			var accel := DRAG if overspeed else (DECELERATION if input_axis == 0.0 else ACCELERATION)
 			velocity.x = move_toward(velocity.x, target_x, accel * delta)
-		elif input_axis != 0.0 and (signf(velocity.x) != signf(input_axis) or absf(velocity.x) < SPEED):
+		elif wall_jump_lock_timer <= 0.0 and input_axis != 0.0 and (signf(velocity.x) != signf(input_axis) or absf(velocity.x) < SPEED):
 			velocity.x = move_toward(velocity.x, input_axis * SPEED, ACCELERATION * delta)
 		velocity.z = 0.0
 

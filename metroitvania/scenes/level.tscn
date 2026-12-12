@@ -106,20 +106,20 @@ transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, -32.9426
 use_collision = true
 size = Vector3(52, 1, 6)
 
-[node name="CSGBox3D7" type="CSGBox3D" parent="." unique_id=1153770579]
-transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 79.62436, 12, 0)
-use_collision = true
-size = Vector3(13, 1, 6)
-
 [node name="CSGBox3D10" type="CSGBox3D" parent="." unique_id=1853882066]
 transform = Transform3D(-5.9604645e-08, -1, 0, 1, -5.9604645e-08, 0, 0, 0, 1, 104.62436, 24, 0)
 use_collision = true
 size = Vector3(48, 1, 6)
 
 [node name="CSGBox3D11" type="CSGBox3D" parent="." unique_id=1296922325]
-transform = Transform3D(1, -1.5893256e-08, 0, 1.5893256e-08, 1, 0, 0, 0, 1, 68.62436, 32, 0)
+transform = Transform3D(1, -1.5893256e-08, 0, 1.5893256e-08, 1, 0, 0, 0, 1, 83.62436, 23, 0)
 use_collision = true
-size = Vector3(48, 1, 6)
+size = Vector3(17, 1, 6)
+
+[node name="CSGBox3D16" type="CSGBox3D" parent="." unique_id=516935851]
+transform = Transform3D(-2.7818132e-08, 1, 0, -1, -2.7818132e-08, 0, 0, 0, 1, 75.62436, 35, 0)
+use_collision = true
+size = Vector3(23, 1, 6)
 
 [node name="CSGBox3D6" type="CSGBox3D" parent="." unique_id=591179499]
 transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, 62.53109, 17.25, 0)
