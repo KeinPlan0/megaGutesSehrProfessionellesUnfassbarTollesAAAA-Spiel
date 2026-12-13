@@ -34,7 +34,9 @@ jobs:
         run: godot --headless --path metroitvania --import
 
       - name: Export web build
-        run: godot --headless --path metroitvania --export-release "Web" build/web/index.html
+        run: |
+          mkdir -p metroitvania/build/web
+          godot --headless --path metroitvania --export-release "Web" build/web/index.html
 
       - uses: actions/upload-pages-artifact@v3
         with:
