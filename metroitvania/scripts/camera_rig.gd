@@ -11,5 +11,6 @@ func _physics_process(delta: float) -> void:
 	var target_pos := target.global_position
 	target_pos.z = z_offset
 
+	# Frame-rate independent smoothing: t converges towards 1 as delta grows.
 	var t := 1.0 - exp(-follow_speed * delta)
 	global_position = global_position.lerp(target_pos, t)
