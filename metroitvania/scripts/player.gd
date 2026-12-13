@@ -16,7 +16,9 @@ const SLIDE_GRAVITY_MULTIPLIER := 6.0
 const MAX_SLIDE_SPEED := 40.0
 const DRAG := 5.0
 const SLIDE_BOOST := 2.5
-const WALL_JUMP_BOOST := 10.0
+
+
+const WALL_JUMP_BOOST := 0.0
 const WALL_JUMP_UP := 18.0
 const WALL_COYOTE_TIME := 0.5
 const WALL_JUMP_LOCK_TIME := 0.1
