@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://brvl15i3ewqle" path="res://scenes/player.tscn" id="1_2q6dc"]
 [ext_resource type="Script" uid="uid://cseny6yqog1i" path="res://scripts/camera_rig.gd" id="2_w7c3h"]
+[ext_resource type="PackedScene" uid="uid://b8noms07up2bx" path="res://scenes/debug_ui.tscn" id="3_w8frs"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rd3vj"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -45,6 +46,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4088659, 0)
 [node name="CameraRig" type="Node3D" parent="." unique_id=675953285 node_paths=PackedStringArray("target")]
 script = ExtResource("2_w7c3h")
 target = NodePath("../CharacterBody3D")
+z_offset = 10.0
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=1051903045]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4088659, 5.615)
@@ -52,35 +54,80 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4088659, 5.615)
 [node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1639225019]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
 use_collision = true
-size = Vector3(89, 1, 6)
+size = Vector3(284, 1, 6)
 
 [node name="CSGBox3D4" type="CSGBox3D" parent="." unique_id=134427338]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, 4, 0)
 use_collision = true
 size = Vector3(6, 1, 6)
 
 [node name="CSGBox3D5" type="CSGBox3D" parent="." unique_id=966761891]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 4, 0)
 use_collision = true
 size = Vector3(6, 1, 6)
 
+[node name="CSGBox3D9" type="CSGBox3D" parent="." unique_id=450602609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 1, 0)
+use_collision = true
+size = Vector3(1, 5, 6)
+
 [node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=712423331]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 10, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 10.175, 0)
 use_collision = true
 size = Vector3(23, 1, 6)
 
+[node name="CSGBox3D12" type="CSGBox3D" parent="." unique_id=429447490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.16, 16.175, 0)
+use_collision = true
+size = Vector3(23, 1, 6)
+
+[node name="CSGBox3D15" type="CSGBox3D" parent="." unique_id=983793897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.16, 38.175, 0)
+use_collision = true
+size = Vector3(23, 1, 6)
+
+[node name="CSGBox3D13" type="CSGBox3D" parent="." unique_id=529659336]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -33.16, 27.175, 0)
+use_collision = true
+size = Vector3(23, 1, 6)
+
+[node name="CSGBox3D14" type="CSGBox3D" parent="." unique_id=58049421]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -25.16, 29.675, 0)
+use_collision = true
+size = Vector3(18, 1, 6)
+
 [node name="CSGBox3D3" type="CSGBox3D" parent="." unique_id=2001845924]
-transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 15.5, 5, 0)
+transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 28.05737, 12.25, 0)
+use_collision = true
+size = Vector3(52, 1, 6)
+
+[node name="CSGBox3D8" type="CSGBox3D" parent="." unique_id=682540172]
+transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, -19.519238, 5, 0)
+use_collision = true
+size = Vector3(21, 1, 6)
+
+[node name="CSGBox3D10" type="CSGBox3D" parent="." unique_id=1853882066]
+transform = Transform3D(-5.9604645e-08, -1, 0, 1, -5.9604645e-08, 0, 0, 0, 1, 104.62436, 24, 0)
+use_collision = true
+size = Vector3(48, 1, 6)
+
+[node name="CSGBox3D11" type="CSGBox3D" parent="." unique_id=1296922325]
+transform = Transform3D(1, -1.5893256e-08, 0, 1.5893256e-08, 1, 0, 0, 0, 1, 83.62436, 23, 0)
+use_collision = true
+size = Vector3(17, 1, 6)
+
+[node name="CSGBox3D16" type="CSGBox3D" parent="." unique_id=516935851]
+transform = Transform3D(-2.7818132e-08, 1, 0, -1, -2.7818132e-08, 0, 0, 0, 1, 75.62436, 35, 0)
 use_collision = true
 size = Vector3(23, 1, 6)
 
 [node name="CSGBox3D6" type="CSGBox3D" parent="." unique_id=591179499]
-transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, 35.5, 5, 0)
+transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, 75.65544, 10.25, 0)
 use_collision = true
-size = Vector3(23, 1, 6)
+size = Vector3(58, 1, 6)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=746306223]
-transform = Transform3D(41, 0, 0, 0, -4.371142e-08, -22.619999, 0, 1.0000007, -9.887515e-07, 0, 10, -10)
+transform = Transform3D(188.60002, 0, 0, 0, -4.3711417e-08, 27.144, 0, 1.0000006, 1.1865018e-06, 0, 10, -10)
 mesh = SubResource("PlaneMesh_3vyb7")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=1783909734]
@@ -91,5 +138,5 @@ light_indirect_energy = 16.0
 spot_range = 12.0
 spot_angle = 32.251827
 
-[node name="CSGSphere3D" type="CSGSphere3D" parent="." unique_id=1334364678]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 20, 0)
+[node name="DebugUI" parent="." unique_id=939972146 node_paths=PackedStringArray("player") instance=ExtResource("3_w8frs")]
+player = NodePath("../CharacterBody3D")
