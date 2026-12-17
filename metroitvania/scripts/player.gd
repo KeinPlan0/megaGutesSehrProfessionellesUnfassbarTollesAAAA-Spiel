@@ -35,6 +35,12 @@ const FLOOR_SNAP_LENGTH := 1.0
 
 const TURN_SPEED := 12.0
 
+# Grappling Hook
+const GRAPPLE_RANGE := 14.0
+const GRAPPLE_SPEED := 40.0
+const GRAPPLE_STOP_DISTANCE := 1.0
+const GRAPPLE_MAX_TIME := 3.0
+
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
 var stunned := false
 
@@ -52,9 +58,17 @@ var approach_speed := 0.0
 var jump_buffer_timer := 0.0
 var jump_buffer_waited := false
 
+var is_grappling := false
+var grapple_target: Node3D = null
+var grapple_timer := 0.0
+
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var visuals: Node3D = $Node3D
 @onready var animation_player: AnimationPlayer = $"Node3D/run-loop/AnimationPlayer"
+@onready var model: Node3D = $"Node3D/run-loop"
+# Authored stand-state transforms, restored when the capsule grows back.
+@onready var stand_collision_y := collision_shape.position.y
+@onready var stand_visuals_y := visuals.position.y
 
 
 func _ready() -> void:
@@ -64,14 +78,17 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_apply_gravity(delta)
+	_update_grapple(delta)
+	if not is_grappling:
+		_apply_gravity(delta)
 	_update_floor_state(delta)
 	_update_wall_jump_state(delta)
 	_handle_jumping(delta)
 
-	var input_axis := Input.get_axis("move_left", "move_right")
-	var wants_crouch := Input.is_action_pressed("crouch")
-	_handle_horizontal_movement(delta, input_axis, wants_crouch)
+	if not is_grappling:
+		var input_axis := Input.get_axis("move_left", "move_right")
+		var wants_crouch := Input.is_action_pressed("crouch")
+		_handle_horizontal_movement(delta, input_axis, wants_crouch)
 
 	_handle_stomp()
 
@@ -166,6 +183,7 @@ func _wall_jump() -> void:
 	wall_jump_lock_timer = WALL_JUMP_LOCK_TIME
 	last_wall_side = wall_normal_x
 	is_sliding = false
+	is_grappling = false
 	_consume_jump_buffer()
 
 
@@ -178,6 +196,7 @@ func _ground_jump() -> void:
 func _air_jump() -> void:
 	velocity.y = JUMP_VELOCITY
 	air_jumps -= 1
+	is_grappling = false
 	_consume_jump_buffer()
 
 
@@ -255,6 +274,7 @@ func _handle_stomp() -> void:
 		return
 	stunned = true
 	is_sliding = false
+	is_grappling = false
 	velocity.x = 0.0
 	gravity_multiplier = DEFAULT_GRAVITY_MULTIPLIER * 2.0
 
@@ -271,10 +291,65 @@ func _apply_crouch_shape() -> void:
 	var crouched := target_height == CROUCH_HEIGHT
 	var offset := (CROUCH_HEIGHT - STAND_HEIGHT) / 2.0
 	var squash := CROUCH_HEIGHT / STAND_HEIGHT
-	collision_shape.position.y = offset if crouched else 0.0
+	collision_shape.position.y = stand_collision_y + (offset if crouched else 0.0)
 	visuals.scale = Vector3(1.0, squash, 1.0) if crouched else Vector3.ONE
-	visuals.position.y = offset if crouched else 0.0
+	# Squash around the model's feet so it stays grounded in both states.
+	visuals.position.y = stand_visuals_y + (model.position.y * (1.0 - squash) if crouched else 0.0)
 
 
 func _can_stand_up() -> bool:
 	return not test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT))
+
+
+func _los_clear_to(target: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(global_position, target)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty()
+
+func _find_grapple_point() -> Node3D:
+	var best: Node3D = null
+	var best_dist := GRAPPLE_RANGE
+	for point in get_tree().get_nodes_in_group("grapple_points"):
+		var dist := global_position.distance_to(point.global_position)
+		if dist < best_dist and _los_clear_to(point.global_position):
+			best = point
+			best_dist = dist
+	return best
+
+func _update_grapple(delta: float) -> void:
+	if not is_grappling:
+		if Input.is_action_just_pressed("grapple"):
+			var point := _find_grapple_point()
+			if point != null:
+				_start_grapple(point)
+		return
+
+	grapple_timer += delta
+	var arrived := global_position.distance_to(grapple_target.global_position) <= GRAPPLE_STOP_DISTANCE
+	if not is_instance_valid(grapple_target) \
+			or Input.is_action_just_released("grapple") \
+			or arrived \
+			or grapple_timer > GRAPPLE_MAX_TIME \
+			or not _los_clear_to(grapple_target.global_position):
+		_stop_grapple()
+		return
+
+	# z is flattened: this is a 2.5D game, points should never drag you in depth.
+	var to_target := grapple_target.global_position - global_position
+	velocity = Vector3(to_target.x, to_target.y, 0.0).normalized() * GRAPPLE_SPEED
+
+func _start_grapple(point: Node3D) -> void:
+	is_grappling = true
+	grapple_target = point
+	grapple_timer = 0.0
+	is_sliding = false
+	is_crouching = false
+	stunned = false
+	air_jumps = MAX_AIR_JUMPS
+
+
+func _stop_grapple() -> void:
+	is_grappling = false
+	grapple_target = null
+	grapple_timer = 0.0

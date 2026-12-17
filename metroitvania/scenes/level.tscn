@@ -149,7 +149,7 @@ transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, 75.65544
 use_collision = true
 size = Vector3(58, 1, 6)
 
-[node name="GrapplePoint" parent="Level" unique_id=596116236 groups=["grapple_point"] instance=ExtResource("3_mx8sn")]
+[node name="GrapplePoint" parent="Level" unique_id=596116236 groups=["grapple_points"] instance=ExtResource("3_mx8sn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 25, 0)
 
 [node name="DebugUI" parent="." unique_id=939972146 node_paths=PackedStringArray("player") instance=ExtResource("3_w8frs")]
