@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://brvl15i3ewqle"]
 
 [ext_resource type="Script" uid="uid://dmjx1xml00mxm" path="res://scripts/player.gd" id="1_3vyb7"]
+[ext_resource type="PackedScene" uid="uid://dmnps4d6dg62q" path="res://Animation/run-loop.glb" id="2_g2els"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2q6dc"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_rd3vj"]
 
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=339369695]
 script = ExtResource("1_3vyb7")
@@ -14,5 +13,5 @@ shape = SubResource("CapsuleShape3D_2q6dc")
 
 [node name="Node3D" type="Node3D" parent="." unique_id=1996387355]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Node3D" unique_id=2133762150]
-mesh = SubResource("CapsuleMesh_rd3vj")
+[node name="run-loop" parent="Node3D" unique_id=1872198634 instance=ExtResource("2_g2els")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0873704, 0)
