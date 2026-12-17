@@ -41,7 +41,7 @@ light_energy = 0.605
 shadow_enabled = true
 
 [node name="CharacterBody3D" parent="." unique_id=339369695 instance=ExtResource("1_2q6dc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4088659, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.408866, 0)
 
 [node name="CameraRig" type="Node3D" parent="." unique_id=675953285 node_paths=PackedStringArray("target")]
 script = ExtResource("2_w7c3h")
