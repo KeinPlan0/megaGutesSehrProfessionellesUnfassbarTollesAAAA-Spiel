@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://s070bor5s2je"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_d5f4n"]
+
+[node name="GrapplePoint" type="Node3D" unique_id=596116236 groups=["grapple_points"]]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1281051241]
+mesh = SubResource("SphereMesh_d5f4n")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1480250587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.229209)
+light_color = Color(0, 1, 0, 1)
+light_energy = 3.125
+omni_range = 7.115945

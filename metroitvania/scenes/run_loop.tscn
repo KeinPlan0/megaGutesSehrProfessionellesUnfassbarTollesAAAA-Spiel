@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://dii0ajbmm8ydm"]
+[gd_scene format=3 uid="uid://ikglyb18qoc7"]
 
-[ext_resource type="PackedScene" uid="uid://dmnps4d6dg62q" path="res://Animation/run-loop.glb" id="1_cartc"]
+[ext_resource type="PackedScene" path="res://Animation/run-loop.glb" id="1_cartc"]
 
 [node name="run-loop" unique_id=1872198634 instance=ExtResource("1_cartc")]
 
