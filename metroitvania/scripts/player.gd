@@ -33,6 +33,8 @@ const WALL_JUMP_LOCK_TIME := 0.1
 
 const FLOOR_SNAP_LENGTH := 1.0
 
+const TURN_SPEED := 12.0
+
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
 var stunned := false
 
@@ -52,6 +54,7 @@ var jump_buffer_waited := false
 
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var visuals: Node3D = $Node3D
+@onready var animation_player: AnimationPlayer = $"Node3D/run-loop/AnimationPlayer"
 
 
 func _ready() -> void:
@@ -74,6 +77,23 @@ func _physics_process(delta: float) -> void:
 
 	_apply_crouch_shape()
 	move_and_slide()
+	_update_animation()
+	_update_facing(delta)
+
+
+func _update_animation() -> void:
+	if is_on_floor() and absf(velocity.x) > 0.5:
+		if not animation_player.is_playing():
+			animation_player.play("run")
+	else:
+		animation_player.pause()
+
+
+func _update_facing(delta: float) -> void:
+	var target_yaw := 0.0
+	if absf(velocity.x) > 0.5:
+		target_yaw = PI / 2.0 if velocity.x > 0.0 else -PI / 2.0
+	visuals.rotation.y = lerp_angle(visuals.rotation.y, target_yaw, minf(TURN_SPEED * delta, 1.0))
 
 
 func _apply_gravity(delta: float) -> void:
