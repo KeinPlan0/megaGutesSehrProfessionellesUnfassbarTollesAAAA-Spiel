@@ -38,7 +38,7 @@ const TURN_SPEED := 12.0
 # Grappling Hook
 const GRAPPLE_RANGE := 14.0
 const GRAPPLE_START_SPEED := 12.0
-const GRAPPLE_MAX_SPEED := 40.0
+const GRAPPLE_MAX_SPEED := 30.0
 const GRAPPLE_ACCELERATION := 90.0
 const GRAPPLE_MAX_TIME := 3.0
 
@@ -48,6 +48,8 @@ const GRAPPLE_WINDOW_END := 4.0
 const GRAPPLE_WINDOW_CUE := 12.0
 const GRAPPLE_PERFECT_MULT := 1.4
 const GRAPPLE_FUMBLE_MULT := 0.4
+const GRAPPLE_BEAM_RADIUS := 0.05
+const GRAPPLE_BEAM_COLOR := Color(1.0, 0.9, 0.6)
 
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
 var stunned := false
@@ -70,6 +72,7 @@ var is_grappling := false
 var grapple_target: Node3D = null
 var grapple_timer := 0.0
 var grapple_speed := 0.0
+var grapple_beam: MeshInstance3D
 
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var visuals: Node3D = $Node3D
@@ -84,10 +87,12 @@ func _ready() -> void:
 	# Duplicate the shape so height changes don't leak into the shared resource.
 	collision_shape.shape = collision_shape.shape.duplicate()
 	floor_snap_length = FLOOR_SNAP_LENGTH
+	grapple_beam = _create_grapple_beam()
 
 
 func _physics_process(delta: float) -> void:
 	_update_grapple(delta)
+	_update_grapple_beam()
 	if not is_grappling:
 		_apply_gravity(delta)
 	_update_floor_state(delta)
@@ -361,6 +366,21 @@ func _update_point_fx(in_cue: bool, in_window: bool) -> void:
 	if is_instance_valid(grapple_target) and grapple_target.has_method("set_window_state"):
 		grapple_target.set_window_state(in_cue, in_window)
 
+func _update_grapple_beam() -> void:
+	if not is_grappling or not is_instance_valid(grapple_target):
+		grapple_beam.visible = false
+		return
+	var from := collision_shape.global_position
+	var to := grapple_target.global_position
+	var distance := from.distance_to(to)
+	grapple_beam.visible = distance > 0.01
+	if not grapple_beam.visible:
+		return
+	grapple_beam.global_position = (from + to) * 0.5
+	grapple_beam.look_at(to, Vector3.BACK)
+	grapple_beam.rotate_object_local(Vector3.RIGHT, PI / 2.0)
+	grapple_beam.scale = Vector3(1.0, distance, 1.0)
+
 func _start_grapple(point: Node3D) -> void:
 	is_grappling = true
 	grapple_target = point
@@ -391,3 +411,19 @@ func _end_grapple() -> void:
 	is_grappling = false
 	grapple_target = null
 	grapple_timer = 0.0
+
+func _create_grapple_beam() -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = GRAPPLE_BEAM_RADIUS
+	mesh.bottom_radius = GRAPPLE_BEAM_RADIUS
+	mesh.height = 1.0
+	mesh.radial_segments = 8
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = GRAPPLE_BEAM_COLOR
+	mesh.material = material
+	var beam := MeshInstance3D.new()
+	beam.mesh = mesh
+	beam.visible = false
+	add_child(beam)
+	return beam
