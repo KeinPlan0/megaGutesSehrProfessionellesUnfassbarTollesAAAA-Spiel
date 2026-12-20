@@ -37,9 +37,17 @@ const TURN_SPEED := 12.0
 
 # Grappling Hook
 const GRAPPLE_RANGE := 14.0
-const GRAPPLE_SPEED := 40.0
-const GRAPPLE_STOP_DISTANCE := 1.0
+const GRAPPLE_START_SPEED := 12.0
+const GRAPPLE_MAX_SPEED := 40.0
+const GRAPPLE_ACCELERATION := 90.0
 const GRAPPLE_MAX_TIME := 3.0
+
+const GRAPPLE_WINDOW_START := 8.0
+const GRAPPLE_WINDOW_END := 4.0
+
+const GRAPPLE_WINDOW_CUE := 12.0
+const GRAPPLE_PERFECT_MULT := 1.4
+const GRAPPLE_FUMBLE_MULT := 0.4
 
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
 var stunned := false
@@ -61,6 +69,7 @@ var jump_buffer_waited := false
 var is_grappling := false
 var grapple_target: Node3D = null
 var grapple_timer := 0.0
+var grapple_speed := 0.0
 
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var visuals: Node3D = $Node3D
@@ -183,7 +192,7 @@ func _wall_jump() -> void:
 	wall_jump_lock_timer = WALL_JUMP_LOCK_TIME
 	last_wall_side = wall_normal_x
 	is_sliding = false
-	is_grappling = false
+	_end_grapple()
 	_consume_jump_buffer()
 
 
@@ -196,7 +205,7 @@ func _ground_jump() -> void:
 func _air_jump() -> void:
 	velocity.y = JUMP_VELOCITY
 	air_jumps -= 1
-	is_grappling = false
+	_end_grapple()
 	_consume_jump_buffer()
 
 
@@ -222,7 +231,6 @@ func _handle_horizontal_movement(delta: float, input_axis: float, wants_crouch: 
 
 
 func _gravity_along_floor() -> Vector3:
-	# Gravity projected onto the floor plane; points downhill.
 	var gravity := get_gravity()
 	var normal := get_floor_normal()
 	return gravity - normal * gravity.dot(normal)
@@ -274,7 +282,7 @@ func _handle_stomp() -> void:
 		return
 	stunned = true
 	is_sliding = false
-	is_grappling = false
+	_end_grapple()
 	velocity.x = 0.0
 	gravity_multiplier = DEFAULT_GRAVITY_MULTIPLIER * 2.0
 
@@ -326,30 +334,60 @@ func _update_grapple(delta: float) -> void:
 		return
 
 	grapple_timer += delta
-	var arrived := global_position.distance_to(grapple_target.global_position) <= GRAPPLE_STOP_DISTANCE
 	if not is_instance_valid(grapple_target) \
-			or Input.is_action_just_released("grapple") \
-			or arrived \
 			or grapple_timer > GRAPPLE_MAX_TIME \
 			or not _los_clear_to(grapple_target.global_position):
-		_stop_grapple()
+		_release_grapple(1.0)
 		return
 
-	# z is flattened: this is a 2.5D game, points should never drag you in depth.
 	var to_target := grapple_target.global_position - global_position
-	velocity = Vector3(to_target.x, to_target.y, 0.0).normalized() * GRAPPLE_SPEED
+	var distance := Vector2(to_target.x, to_target.y).length()
+	_update_point_fx(distance <= GRAPPLE_WINDOW_CUE, distance <= GRAPPLE_WINDOW_START)
+
+	if distance <= GRAPPLE_WINDOW_END:
+		_release_grapple(GRAPPLE_FUMBLE_MULT)
+		return
+
+	if Input.is_action_just_released("grapple"):
+		var perfect := distance <= GRAPPLE_WINDOW_START
+		_release_grapple(GRAPPLE_PERFECT_MULT if perfect else 1.0)
+		return
+
+	var pull_dir := Vector3(to_target.x, to_target.y, 0.0).normalized()
+	grapple_speed = minf(grapple_speed + GRAPPLE_ACCELERATION * delta, GRAPPLE_MAX_SPEED)
+	velocity = pull_dir * grapple_speed
+
+func _update_point_fx(in_cue: bool, in_window: bool) -> void:
+	if is_instance_valid(grapple_target) and grapple_target.has_method("set_window_state"):
+		grapple_target.set_window_state(in_cue, in_window)
 
 func _start_grapple(point: Node3D) -> void:
 	is_grappling = true
 	grapple_target = point
 	grapple_timer = 0.0
+	var to_point := point.global_position - global_position
+	var pull_dir := Vector3(to_point.x, to_point.y, 0.0).normalized()
+	grapple_speed = clampf(velocity.dot(pull_dir), GRAPPLE_START_SPEED, GRAPPLE_MAX_SPEED)
 	is_sliding = false
 	is_crouching = false
 	stunned = false
 	air_jumps = MAX_AIR_JUMPS
 
 
-func _stop_grapple() -> void:
+func _release_grapple(mult: float) -> void:
+	if is_instance_valid(grapple_target):
+		var to_target := grapple_target.global_position - global_position
+		var distance := Vector2(to_target.x, to_target.y).length()
+		var pull_dir := Vector3(to_target.x, to_target.y, 0.0).normalized()
+		velocity = pull_dir * grapple_speed * mult
+		if mult == GRAPPLE_FUMBLE_MULT and grapple_target.has_method("flash_fail"):
+			grapple_target.flash_fail()
+		print("grapple release mult=", mult, " dist=", snappedf(distance, 0.1), " speed=", snappedf(velocity.length(), 0.1))
+	_end_grapple()
+
+
+func _end_grapple() -> void:
+	_update_point_fx(false, false)
 	is_grappling = false
 	grapple_target = null
 	grapple_timer = 0.0

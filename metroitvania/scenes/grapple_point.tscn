@@ -1,14 +1,17 @@
 [gd_scene format=3 uid="uid://s070bor5s2je"]
 
+[ext_resource type="Script" uid="uid://0eanjuosxav2" path="res://scripts/grapple_point.gd" id="1_grapplept"]
+
 [sub_resource type="SphereMesh" id="SphereMesh_d5f4n"]
 
 [node name="GrapplePoint" type="Node3D" unique_id=596116236 groups=["grapple_points"]]
+script = ExtResource("1_grapplept")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1281051241]
 mesh = SubResource("SphereMesh_d5f4n")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1480250587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.229209)
-light_color = Color(0, 1, 0, 1)
+light_color = Color(0, 0.95686275, 0.8352941, 1)
 light_energy = 3.125
 omni_range = 7.115945
