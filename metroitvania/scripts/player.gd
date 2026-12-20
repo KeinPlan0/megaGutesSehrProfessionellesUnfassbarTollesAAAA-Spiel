@@ -6,6 +6,7 @@ const CROUCH_SPEED := 5.0
 const ACCELERATION := 100.0
 const DECELERATION := 100.0
 const DRAG := 5.0
+const SPEED_CEILING := 50.0
 
 # Jumping
 const JUMP_VELOCITY := 18.0
@@ -16,10 +17,10 @@ const DEFAULT_GRAVITY_MULTIPLIER := 3.0
 
 # Sliding
 const MIN_SLIDE_SPEED := 6.0
-const SLIDE_FRICTION := 6.0
-const SLIDE_GRAVITY_MULTIPLIER := 6.0
+const SLIDE_FRICTION := 4.0
+const SLIDE_GRAVITY_MULTIPLIER := 3.0
 const SLIDE_BOOST := 2.5
-const MAX_SLIDE_SPEED := 99999.0
+const SLIDE_TERMINAL_SPEED := 36.0
 
 # Crouching
 const STAND_HEIGHT := 2.0
@@ -38,8 +39,8 @@ const TURN_SPEED := 12.0
 # Grappling Hook
 const GRAPPLE_RANGE := 14.0
 const GRAPPLE_START_SPEED := 12.0
-const GRAPPLE_MAX_SPEED := 30.0
-const GRAPPLE_ACCELERATION := 90.0
+const GRAPPLE_MAX_SPEED := 20.0
+const GRAPPLE_ACCELERATION := 70.0
 const GRAPPLE_MAX_TIME := 3.0
 
 const GRAPPLE_WINDOW_START := 8.0
@@ -48,6 +49,7 @@ const GRAPPLE_WINDOW_END := 4.0
 const GRAPPLE_WINDOW_CUE := 12.0
 const GRAPPLE_PERFECT_MULT := 1.4
 const GRAPPLE_FUMBLE_MULT := 0.4
+const GRAPPLE_HEADROOM_RATE := 0.75
 const GRAPPLE_BEAM_RADIUS := 0.05
 const GRAPPLE_BEAM_COLOR := Color(1.0, 0.9, 0.6)
 
@@ -130,6 +132,7 @@ func _update_facing(delta: float) -> void:
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta * gravity_multiplier
+		velocity.y = maxf(velocity.y, -SPEED_CEILING)
 
 
 func _update_floor_state(delta: float) -> void:
@@ -188,7 +191,7 @@ func _probe_wall_ahead() -> float:
 
 
 func _wall_jump() -> void:
-	var speed_x := minf(approach_speed + WALL_JUMP_BOOST, MAX_SLIDE_SPEED)
+	var speed_x := minf(approach_speed + WALL_JUMP_BOOST, SPEED_CEILING)
 	var entry := Vector2(velocity.x, velocity.y)
 	velocity.x = wall_normal_x * speed_x
 	velocity.y = WALL_JUMP_UP
@@ -255,9 +258,11 @@ func _try_start_slide(wants_crouch: bool, downhill_x: float) -> void:
 
 
 func _apply_slide(delta: float, downhill_x: float, slide_pull_x: float, wants_crouch: bool) -> void:
-	velocity.x += slide_pull_x * delta
+	var pull := slide_pull_x
+	if signf(pull) == signf(velocity.x):
+		pull *= 1.0 - clampf(absf(velocity.x) / SLIDE_TERMINAL_SPEED, 0.0, 1.0)
+	velocity.x += pull * delta
 	velocity.x = move_toward(velocity.x, 0.0, SLIDE_FRICTION * delta)
-	velocity.x = clampf(velocity.x, -MAX_SLIDE_SPEED, MAX_SLIDE_SPEED)
 	velocity.z = 0.0
 
 	var current_horiz_speed := Vector2(velocity.x, velocity.z).length()
@@ -359,7 +364,7 @@ func _update_grapple(delta: float) -> void:
 		return
 
 	var pull_dir := Vector3(to_target.x, to_target.y, 0.0).normalized()
-	grapple_speed = minf(grapple_speed + GRAPPLE_ACCELERATION * delta, GRAPPLE_MAX_SPEED)
+	grapple_speed = minf(grapple_speed + GRAPPLE_ACCELERATION * delta, maxf(GRAPPLE_MAX_SPEED, grapple_speed))
 	velocity = pull_dir * grapple_speed
 
 func _update_point_fx(in_cue: bool, in_window: bool) -> void:
@@ -387,7 +392,7 @@ func _start_grapple(point: Node3D) -> void:
 	grapple_timer = 0.0
 	var to_point := point.global_position - global_position
 	var pull_dir := Vector3(to_point.x, to_point.y, 0.0).normalized()
-	grapple_speed = clampf(velocity.dot(pull_dir), GRAPPLE_START_SPEED, GRAPPLE_MAX_SPEED)
+	grapple_speed = clampf(velocity.dot(pull_dir), GRAPPLE_START_SPEED, SPEED_CEILING)
 	is_sliding = false
 	is_crouching = false
 	stunned = false
@@ -399,7 +404,12 @@ func _release_grapple(mult: float) -> void:
 		var to_target := grapple_target.global_position - global_position
 		var distance := Vector2(to_target.x, to_target.y).length()
 		var pull_dir := Vector3(to_target.x, to_target.y, 0.0).normalized()
-		velocity = pull_dir * grapple_speed * mult
+		var launch := grapple_speed * mult
+		if mult > 1.0:
+			var full_gain := grapple_speed * (GRAPPLE_PERFECT_MULT - 1.0)
+			var headroom := SPEED_CEILING - grapple_speed
+			launch = grapple_speed + minf(full_gain, headroom * GRAPPLE_HEADROOM_RATE)
+		velocity = pull_dir * launch
 		if mult == GRAPPLE_FUMBLE_MULT and grapple_target.has_method("flash_fail"):
 			grapple_target.flash_fail()
 		print("grapple release mult=", mult, " dist=", snappedf(distance, 0.1), " speed=", snappedf(velocity.length(), 0.1))
