@@ -53,6 +53,14 @@ const GRAPPLE_HEADROOM_RATE := 0.75
 const GRAPPLE_BEAM_RADIUS := 0.05
 const GRAPPLE_BEAM_COLOR := Color(1.0, 0.9, 0.6)
 
+@export_group("Ability Toggles")
+@export var enable_ground_jumps := true
+@export var enable_air_jumps := true
+@export var enable_wall_jumps := true
+@export var enable_slides := true
+@export var enable_grapple := true
+@export var enable_stomp := true
+
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
 var stunned := false
 
@@ -191,6 +199,8 @@ func _probe_wall_ahead() -> float:
 
 
 func _wall_jump() -> void:
+	if not enable_wall_jumps:
+		return
 	var speed_x := minf(approach_speed + WALL_JUMP_BOOST, SPEED_CEILING)
 	var entry := Vector2(velocity.x, velocity.y)
 	velocity.x = wall_normal_x * speed_x
@@ -205,12 +215,16 @@ func _wall_jump() -> void:
 
 
 func _ground_jump() -> void:
+	if not enable_ground_jumps:
+		return
 	velocity.y = JUMP_VELOCITY
 	coyote_timer = 0.0
 	_consume_jump_buffer()
 
 
 func _air_jump() -> void:
+	if not enable_air_jumps:
+		return
 	velocity.y = JUMP_VELOCITY
 	air_jumps -= 1
 	_end_grapple()
@@ -230,6 +244,9 @@ func _handle_horizontal_movement(delta: float, input_axis: float, wants_crouch: 
 		downhill_x = along_x * gravity_multiplier
 		slide_pull_x = along_x * SLIDE_GRAVITY_MULTIPLIER
 
+	if is_sliding and not enable_slides:
+		is_sliding = false
+
 	_try_start_slide(wants_crouch, downhill_x)
 
 	if is_sliding:
@@ -245,7 +262,7 @@ func _gravity_along_floor() -> Vector3:
 
 
 func _try_start_slide(wants_crouch: bool, downhill_x: float) -> void:
-	if not wants_crouch or not is_on_floor() or is_sliding:
+	if not enable_slides or not wants_crouch or not is_on_floor() or is_sliding:
 		return
 	var moving_fast := absf(velocity.x) > MIN_SLIDE_SPEED
 	var on_steep_slope := absf(downhill_x) > SLIDE_FRICTION
@@ -288,7 +305,7 @@ func _apply_normal_movement(delta: float, input_axis: float, wants_crouch: bool)
 
 
 func _handle_stomp() -> void:
-	if is_on_floor() or not Input.is_action_just_pressed("stomp"):
+	if not enable_stomp or is_on_floor() or not Input.is_action_just_pressed("stomp"):
 		return
 	stunned = true
 	is_sliding = false
@@ -337,10 +354,14 @@ func _find_grapple_point() -> Node3D:
 
 func _update_grapple(delta: float) -> void:
 	if not is_grappling:
-		if Input.is_action_just_pressed("grapple"):
+		if enable_grapple and Input.is_action_just_pressed("grapple"):
 			var point := _find_grapple_point()
 			if point != null:
 				_start_grapple(point)
+		return
+
+	if not enable_grapple:
+		_release_grapple(1.0)
 		return
 
 	grapple_timer += delta
