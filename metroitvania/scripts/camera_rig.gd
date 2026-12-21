@@ -5,9 +5,16 @@ extends Node3D
 @export var z_offset := 5.0
 
 func _ready() -> void:
+	if target == null:
+		target = get_tree().get_first_node_in_group("player") as Node3D
+	if target == null:
+		push_warning("CameraRig has no target")
+		return
 	global_position = target.global_position
 
 func _physics_process(delta: float) -> void:
+	if target == null:
+		return
 	var target_pos := target.global_position
 	target_pos.z = z_offset
 

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dvom0xxrgljoy"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rd3vj"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_2q6dc"]
+sky_material = SubResource("ProceduralSkyMaterial_rd3vj")
+
+[sub_resource type="Environment" id="Environment_w7c3h"]
+background_mode = 2
+sky = SubResource("Sky_2q6dc")
+glow_enabled = true
+
+[node name="World" type="Node3D" unique_id=1817124004]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1844678765]
+environment = SubResource("Environment_w7c3h")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=405106081]
+transform = Transform3D(-2.4481825e-08, -0.49999934, -0.8660258, -0.8660253, -0.433013, 0.2499997, -0.50000006, 0.7500003, -0.4330121, 0, 49, 0)
+light_energy = 0.605
+shadow_enabled = true

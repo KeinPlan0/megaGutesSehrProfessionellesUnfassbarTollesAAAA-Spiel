@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://52xp6yj07k8x"]
+
+[ext_resource type="Script" uid="uid://cseny6yqog1i" path="res://scripts/camera_rig.gd" id="1_txy7i"]
+
+[node name="CameraRig" type="Node3D" unique_id=587600557 node_paths=PackedStringArray("target")]
+script = ExtResource("1_txy7i")
+target = NodePath("")
+z_offset = 10.0
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=307630719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4088659, 5.615)
