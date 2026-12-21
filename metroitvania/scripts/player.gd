@@ -7,6 +7,7 @@ const ACCELERATION := 100.0
 const DECELERATION := 100.0
 const DRAG := 5.0
 const SPEED_CEILING := 50.0
+const KILL_PLANE_Y := -50.0
 
 # Jumping
 const JUMP_VELOCITY := 18.0
@@ -28,9 +29,11 @@ const CROUCH_HEIGHT := 1.0
 
 # Wall jumps
 const WALL_JUMP_UP := 18.0
-const WALL_JUMP_BOOST := 0.0
-const WALL_COYOTE_TIME := 0.5
+const WALL_JUMP_KEEP := 0.85
+const WALL_KICK := 7.0
+const WALL_COYOTE_TIME := 0.15
 const WALL_JUMP_LOCK_TIME := 0.1
+const WALL_SLIDE_MAX_FALL := 12.0
 
 const FLOOR_SNAP_LENGTH := 1.0
 
@@ -53,19 +56,30 @@ const GRAPPLE_HEADROOM_RATE := 0.75
 const GRAPPLE_BEAM_RADIUS := 0.05
 const GRAPPLE_BEAM_COLOR := Color(1.0, 0.9, 0.6)
 
+@export_group("Ability Toggles")
+@export var enable_ground_jumps := true
+@export var enable_air_jumps := true
+@export var enable_wall_jumps := true
+@export var enable_slides := true
+@export var enable_grapple := true
+@export var enable_stomp := true
+
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
 var stunned := false
+var spawn_position: Vector3
 
 var coyote_timer := 0.0
 var air_jumps := MAX_AIR_JUMPS
 var is_crouching := false
 var is_sliding := false
+var is_wall_sliding := false
 
 var wall_coyote_timer := 0.0
 var wall_normal_x := 0.0
 var wall_jump_lock_timer := 0.0
 var last_wall_side := 0.0
 var approach_speed := 0.0
+var on_climbable_wall := false
 
 var jump_buffer_timer := 0.0
 var jump_buffer_waited := false
@@ -86,6 +100,8 @@ var grapple_beam: MeshInstance3D
 
 
 func _ready() -> void:
+	add_to_group("player")
+	spawn_position = global_position
 	# Duplicate the shape so height changes don't leak into the shared resource.
 	collision_shape.shape = collision_shape.shape.duplicate()
 	floor_snap_length = FLOOR_SNAP_LENGTH
@@ -93,6 +109,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if global_position.y < KILL_PLANE_Y:
+		die()
 	_update_grapple(delta)
 	_update_grapple_beam()
 	if not is_grappling:
@@ -129,6 +147,24 @@ func _update_facing(delta: float) -> void:
 	visuals.rotation.y = lerp_angle(visuals.rotation.y, target_yaw, minf(TURN_SPEED * delta, 1.0))
 
 
+func die() -> void:
+	_end_grapple()
+	velocity = Vector3.ZERO
+	global_position = spawn_position
+	is_sliding = false
+	is_crouching = false
+	stunned = false
+	is_wall_sliding = false
+	gravity_multiplier = DEFAULT_GRAVITY_MULTIPLIER
+	air_jumps = MAX_AIR_JUMPS
+	coyote_timer = 0.0
+	wall_coyote_timer = 0.0
+	wall_jump_lock_timer = 0.0
+	last_wall_side = 0.0
+	_consume_jump_buffer()
+	get_tree().call_group("camera_rig", "snap_to_target")
+
+
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta * gravity_multiplier
@@ -148,15 +184,26 @@ func _update_floor_state(delta: float) -> void:
 
 func _update_wall_jump_state(delta: float) -> void:
 	if not is_on_wall():
-		approach_speed = Vector2(velocity.x, velocity.y).length()
+		approach_speed = absf(velocity.x)
 
-	if is_on_wall_only() and absf(get_wall_normal().y) < 0.1 and absf(get_wall_normal().x) > 0.5:
+	on_climbable_wall = is_on_wall_only() and absf(get_wall_normal().y) < 0.1 and absf(get_wall_normal().x) > 0.5
+	if on_climbable_wall:
 		wall_coyote_timer = WALL_COYOTE_TIME
 		wall_normal_x = signf(get_wall_normal().x)
 	else:
 		wall_coyote_timer -= delta
 
+	_update_wall_slide()
 	wall_jump_lock_timer -= delta
+
+
+func _update_wall_slide() -> void:
+	var holding_toward_wall := signf(Input.get_axis("move_left", "move_right")) == -wall_normal_x
+	is_wall_sliding = on_climbable_wall \
+			and not is_on_floor() and not is_grappling and not stunned \
+			and holding_toward_wall and velocity.y < 0.0
+	if is_wall_sliding:
+		velocity.y = maxf(velocity.y, -WALL_SLIDE_MAX_FALL)
 
 
 func _handle_jumping(delta: float) -> void:
@@ -169,7 +216,8 @@ func _handle_jumping(delta: float) -> void:
 		jump_buffer_timer -= delta
 
 	if jump_buffer_timer > 0.0:
-		if wall_coyote_timer > 0.0 and not is_on_floor() and wall_normal_x != last_wall_side:
+		var can_wall_jump := wall_coyote_timer > 0.0 and not is_on_floor() and wall_normal_x != last_wall_side
+		if can_wall_jump and (on_climbable_wall or air_jumps == 0):
 			_wall_jump()
 		elif coyote_timer > 0.0:
 			_ground_jump()
@@ -191,26 +239,32 @@ func _probe_wall_ahead() -> float:
 
 
 func _wall_jump() -> void:
-	var speed_x := minf(approach_speed + WALL_JUMP_BOOST, SPEED_CEILING)
-	var entry := Vector2(velocity.x, velocity.y)
+	if not enable_wall_jumps:
+		return
+	var speed_x := minf(approach_speed * WALL_JUMP_KEEP + WALL_KICK, SPEED_CEILING)
 	velocity.x = wall_normal_x * speed_x
 	velocity.y = WALL_JUMP_UP
-	print("walljump side=", wall_normal_x, " entry=", entry, " approach=", snappedf(approach_speed, 0.1), " launch=", Vector2(velocity.x, velocity.y))
+	print("walljump side=", wall_normal_x, " approach=", snappedf(approach_speed, 0.1), " launch=", Vector2(velocity.x, velocity.y))
 	wall_coyote_timer = 0.0
 	wall_jump_lock_timer = WALL_JUMP_LOCK_TIME
 	last_wall_side = wall_normal_x
 	is_sliding = false
+	is_wall_sliding = false
 	_end_grapple()
 	_consume_jump_buffer()
 
 
 func _ground_jump() -> void:
+	if not enable_ground_jumps:
+		return
 	velocity.y = JUMP_VELOCITY
 	coyote_timer = 0.0
 	_consume_jump_buffer()
 
 
 func _air_jump() -> void:
+	if not enable_air_jumps:
+		return
 	velocity.y = JUMP_VELOCITY
 	air_jumps -= 1
 	_end_grapple()
@@ -230,6 +284,9 @@ func _handle_horizontal_movement(delta: float, input_axis: float, wants_crouch: 
 		downhill_x = along_x * gravity_multiplier
 		slide_pull_x = along_x * SLIDE_GRAVITY_MULTIPLIER
 
+	if is_sliding and not enable_slides:
+		is_sliding = false
+
 	_try_start_slide(wants_crouch, downhill_x)
 
 	if is_sliding:
@@ -245,7 +302,7 @@ func _gravity_along_floor() -> Vector3:
 
 
 func _try_start_slide(wants_crouch: bool, downhill_x: float) -> void:
-	if not wants_crouch or not is_on_floor() or is_sliding:
+	if not enable_slides or not wants_crouch or not is_on_floor() or is_sliding:
 		return
 	var moving_fast := absf(velocity.x) > MIN_SLIDE_SPEED
 	var on_steep_slope := absf(downhill_x) > SLIDE_FRICTION
@@ -288,7 +345,7 @@ func _apply_normal_movement(delta: float, input_axis: float, wants_crouch: bool)
 
 
 func _handle_stomp() -> void:
-	if is_on_floor() or not Input.is_action_just_pressed("stomp"):
+	if not enable_stomp or is_on_floor() or not Input.is_action_just_pressed("stomp"):
 		return
 	stunned = true
 	is_sliding = false
@@ -337,10 +394,14 @@ func _find_grapple_point() -> Node3D:
 
 func _update_grapple(delta: float) -> void:
 	if not is_grappling:
-		if Input.is_action_just_pressed("grapple"):
+		if enable_grapple and Input.is_action_just_pressed("grapple"):
 			var point := _find_grapple_point()
 			if point != null:
 				_start_grapple(point)
+		return
+
+	if not enable_grapple:
+		_release_grapple(1.0)
 		return
 
 	grapple_timer += delta
