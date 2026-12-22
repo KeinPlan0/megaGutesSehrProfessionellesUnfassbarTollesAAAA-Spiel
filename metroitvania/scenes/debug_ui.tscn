@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b8noms07up2bx"]
 
-[ext_resource type="Script" uid="uid://xqps2076wnvb" path="res://scenes/debug_ui.gd" id="1_loc82"]
+[ext_resource type="Script" uid="uid://xqps2076wnvb" path="res://scripts/debug_ui.gd" id="1_loc82"]
 
 [node name="DebugUI" type="Control" unique_id=939972146]
 layout_mode = 3

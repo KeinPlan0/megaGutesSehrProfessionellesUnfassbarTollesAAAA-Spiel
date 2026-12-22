@@ -45,6 +45,7 @@ transform = Transform3D(0.9999998, 0, 0, 0, 0.9999998, 0, 0, 0, 0.9999998, 0, -0
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=378613352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0878538, -0.2463612)
+emitting = false
 amount = 40
 lifetime = 0.5
 draw_order = 3
