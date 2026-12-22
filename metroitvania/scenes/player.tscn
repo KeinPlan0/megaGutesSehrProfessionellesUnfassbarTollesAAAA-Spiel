@@ -5,6 +5,32 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2q6dc"]
 
+[sub_resource type="Curve" id="Curve_g2els"]
+_data = [Vector2(0, 0.3653847), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_2r41h"]
+curve = SubResource("Curve_g2els")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_qhqgy"]
+lifetime_randomness = 0.5
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(-0.01, 0.005, 0)
+spread = 10.946
+initial_velocity_min = 1.0
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0, 0)
+damping_min = 10.0
+damping_max = 10.0
+scale_min = 0.099999994
+scale_curve = SubResource("CurveTexture_2r41h")
+collision_mode = 1
+collision_friction = 0.0
+collision_bounce = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_dqkch"]
+
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=339369695 groups=["player"]]
 script = ExtResource("1_3vyb7")
 
@@ -16,3 +42,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5558662, 0)
 
 [node name="run-loop" parent="Node3D" unique_id=1872198634 instance=ExtResource("2_g2els")]
 transform = Transform3D(0.9999998, 0, 0, 0, 0.9999998, 0, 0, 0, 0.9999998, 0, -0.47254318, 0)
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=378613352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0878538, -0.2463612)
+amount = 40
+lifetime = 0.5
+draw_order = 3
+trail_lifetime = 1.29
+process_material = SubResource("ParticleProcessMaterial_qhqgy")
+draw_pass_1 = SubResource("SphereMesh_dqkch")

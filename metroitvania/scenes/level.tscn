@@ -71,7 +71,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4088659, 5.615)
 [node name="Level" type="Node3D" parent="." unique_id=1576790880]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Level" unique_id=746306223]
-transform = Transform3D(188.60002, 0, 0, 0, -4.3711417e-08, 27.144, 0, 1.0000006, 1.1865018e-06, 0, 10, -10)
+transform = Transform3D(188.60002, 0, 0, 0, -4.3711417e-08, 27.144, 0, 1.0000006, 1.1865018e-06, -1, 9, -10)
 mesh = SubResource("PlaneMesh_3vyb7")
 
 [node name="CSGBox3D" type="CSGBox3D" parent="Level" unique_id=1639225019]
@@ -149,10 +149,10 @@ transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, 75.65544
 use_collision = true
 size = Vector3(58, 1, 6)
 
-[node name="GrapplePoint" parent="." unique_id=596116236 groups=["grapple_points"] instance=ExtResource("3_mx8sn")]
+[node name="GrapplePoint" parent="." unique_id=596116236 instance=ExtResource("3_mx8sn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 25, 0)
 
-[node name="GrapplePoint2" parent="." unique_id=1217688964 groups=["grapple_points"] instance=ExtResource("3_mx8sn")]
+[node name="GrapplePoint2" parent="." unique_id=1217688964 instance=ExtResource("3_mx8sn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 38, 0)
 
 [node name="DebugUI" parent="." unique_id=939972146 node_paths=PackedStringArray("player") instance=ExtResource("3_w8frs")]

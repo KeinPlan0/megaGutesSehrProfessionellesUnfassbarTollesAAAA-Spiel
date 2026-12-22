@@ -56,6 +56,12 @@ const GRAPPLE_HEADROOM_RATE := 0.75
 const GRAPPLE_BEAM_RADIUS := 0.05
 const GRAPPLE_BEAM_COLOR := Color(1.0, 0.9, 0.6)
 
+
+# Particles
+const DUST_MIN_SPEED := 0.5
+const SLIDE_DUST_MULT := 5.0
+
+
 @export_group("Ability Toggles")
 @export var enable_ground_jumps := true
 @export var enable_air_jumps := true
@@ -94,15 +100,14 @@ var grapple_beam: MeshInstance3D
 @onready var visuals: Node3D = $Node3D
 @onready var animation_player: AnimationPlayer = $"Node3D/run-loop/AnimationPlayer"
 @onready var model: Node3D = $"Node3D/run-loop"
-# Authored stand-state transforms, restored when the capsule grows back.
+
 @onready var stand_collision_y := collision_shape.position.y
 @onready var stand_visuals_y := visuals.position.y
-
+@onready var runParticles : GPUParticles3D = $"GPUParticles3D"
 
 func _ready() -> void:
 	add_to_group("player")
 	spawn_position = global_position
-	# Duplicate the shape so height changes don't leak into the shared resource.
 	collision_shape.shape = collision_shape.shape.duplicate()
 	floor_snap_length = FLOOR_SNAP_LENGTH
 	grapple_beam = _create_grapple_beam()
@@ -130,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_animation()
 	_update_facing(delta)
-
+	_enable_particles()
 
 func _update_animation() -> void:
 	if is_on_floor() and absf(velocity.x) > 0.5:
@@ -228,6 +233,9 @@ func _handle_jumping(delta: float) -> void:
 	elif jump_buffer_waited and air_jumps > 0:
 		_air_jump()
 
+func _enable_particles() -> void:
+	runParticles.emitting = is_on_floor() and absf(velocity.x) > DUST_MIN_SPEED
+	runParticles.amount_ratio = 1.0 if is_sliding else 1.0 / SLIDE_DUST_MULT
 
 func _probe_wall_ahead() -> float:
 	if is_on_floor() or wall_coyote_timer > 0.0 or velocity.x == 0.0:
@@ -236,7 +244,6 @@ func _probe_wall_ahead() -> float:
 	if test_move(global_transform, Vector3(signf(velocity.x) * probe_x, 0.0, 0.0)):
 		return -signf(velocity.x)
 	return 0.0
-
 
 func _wall_jump() -> void:
 	if not enable_wall_jumps:
