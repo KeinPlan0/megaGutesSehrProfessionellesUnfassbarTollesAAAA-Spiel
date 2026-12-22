@@ -248,7 +248,8 @@ func _probe_wall_ahead() -> float:
 func _wall_jump() -> void:
 	if not enable_wall_jumps:
 		return
-	var speed_x := minf(approach_speed * WALL_JUMP_KEEP + WALL_KICK, SPEED_CEILING)
+	var speed_x := minf(approach_speed + WALL_JUMP_BOOST, SPEED_CEILING)
+	var entry := Vector2(velocity.x, velocity.y)
 	velocity.x = wall_normal_x * speed_x
 	velocity.y = WALL_JUMP_UP
 	print("walljump side=", wall_normal_x, " approach=", snappedf(approach_speed, 0.1), " launch=", Vector2(velocity.x, velocity.y))

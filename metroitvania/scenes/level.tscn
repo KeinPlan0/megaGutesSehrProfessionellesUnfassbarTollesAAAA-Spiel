@@ -1,21 +1,10 @@
 [gd_scene format=3 uid="uid://dfi5mvt3euw26"]
 
 [ext_resource type="PackedScene" uid="uid://brvl15i3ewqle" path="res://scenes/player.tscn" id="1_2q6dc"]
-[ext_resource type="Script" uid="uid://cseny6yqog1i" path="res://scripts/camera_rig.gd" id="2_w7c3h"]
+[ext_resource type="PackedScene" uid="uid://52xp6yj07k8x" path="res://scenes/camera_rig.tscn" id="2_mx8sn"]
 [ext_resource type="PackedScene" uid="uid://s070bor5s2je" path="res://scenes/grapple_point.tscn" id="3_mx8sn"]
 [ext_resource type="PackedScene" uid="uid://b8noms07up2bx" path="res://scenes/debug_ui.tscn" id="3_w8frs"]
-
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rd3vj"]
-sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-
-[sub_resource type="Sky" id="Sky_2q6dc"]
-sky_material = SubResource("ProceduralSkyMaterial_rd3vj")
-
-[sub_resource type="Environment" id="Environment_w7c3h"]
-background_mode = 2
-sky = SubResource("Sky_2q6dc")
-glow_enabled = true
+[ext_resource type="PackedScene" uid="uid://dvom0xxrgljoy" path="res://scenes/world.tscn" id="5_ppgk2"]
 
 [sub_resource type="Curve" id="Curve_klq6b"]
 _data = [Vector2(0.49802375, 0.53246754), 0.0, 0.0, 0, 0]
@@ -32,14 +21,6 @@ metallic_texture = SubResource("CurveTexture_ppgk2")
 material = SubResource("StandardMaterial3D_w8frs")
 
 [node name="Node3D" type="Node3D" unique_id=566417159]
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1754133833]
-environment = SubResource("Environment_w7c3h")
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=180091348]
-transform = Transform3D(-2.4481828e-08, -0.49999934, -0.8660257, -0.86602545, -0.43301296, 0.24999988, -0.5000001, 0.7500003, -0.43301204, 0, 49, 0)
-light_energy = 0.605
-shadow_enabled = true
 
 [node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=1783909734]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -5, 9, 0)
@@ -60,13 +41,8 @@ spot_angle = 32.251827
 [node name="CharacterBody3D" parent="." unique_id=339369695 instance=ExtResource("1_2q6dc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.408866, 0)
 
-[node name="CameraRig" type="Node3D" parent="." unique_id=675953285 node_paths=PackedStringArray("target")]
-script = ExtResource("2_w7c3h")
+[node name="CameraRig" parent="." unique_id=587600557 node_paths=PackedStringArray("target") instance=ExtResource("2_mx8sn")]
 target = NodePath("../CharacterBody3D")
-z_offset = 10.0
-
-[node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=1051903045]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4088659, 5.615)
 
 [node name="Level" type="Node3D" parent="." unique_id=1576790880]
 
@@ -157,3 +133,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 38, 0)
 
 [node name="DebugUI" parent="." unique_id=939972146 node_paths=PackedStringArray("player") instance=ExtResource("3_w8frs")]
 player = NodePath("../CharacterBody3D")
+
+[node name="World" parent="." unique_id=1817124004 instance=ExtResource("5_ppgk2")]

@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://dk8i5dxtemm4c"]
+[gd_scene format=3 uid="uid://dvom0xxrgljoy"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rd3vj"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
