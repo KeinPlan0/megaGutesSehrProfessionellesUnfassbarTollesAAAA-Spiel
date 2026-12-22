@@ -47,7 +47,7 @@ target = NodePath("../CharacterBody3D")
 [node name="Level" type="Node3D" parent="." unique_id=1576790880]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Level" unique_id=746306223]
-transform = Transform3D(188.60002, 0, 0, 0, -4.3711417e-08, 27.144, 0, 1.0000006, 1.1865018e-06, 0, 10, -10)
+transform = Transform3D(188.60002, 0, 0, 0, -4.3711417e-08, 27.144, 0, 1.0000006, 1.1865018e-06, -1, 9, -10)
 mesh = SubResource("PlaneMesh_3vyb7")
 
 [node name="CSGBox3D" type="CSGBox3D" parent="Level" unique_id=1639225019]

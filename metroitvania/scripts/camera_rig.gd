@@ -21,3 +21,13 @@ func _physics_process(delta: float) -> void:
 	# Frame-rate independent smoothing: t converges towards 1 as delta grows.
 	var t := 1.0 - exp(-follow_speed * delta)
 	global_position = global_position.lerp(target_pos, t)
+
+func _adopt_target() -> void:
+	target = get_tree().get_first_node_in_group("player") as Node3D
+
+func snap_to_target() -> void:
+	if target == null:
+		return
+	var target_pos := target.global_position
+	target_pos.z = z_offset
+	global_position = target_pos

@@ -4,7 +4,7 @@
 
 [node name="run-loop" unique_id=1872198634 instance=ExtResource("1_cartc")]
 
-[node name="Skeleton3D" parent="Armature" parent_id_path=PackedInt32Array(397115532) index="0" unique_id=1989133102]
+[node name="Skeleton3D" parent="Armature" parent_id_path=PackedInt32Array(614536537) index="0" unique_id=1936505852]
 bones/0/position = Vector3(-0.0014665984, 0.93458945, -0.10743387)
 bones/0/rotation = Quaternion(0.3085844, 1.0542455e-07, 2.9779388e-08, 0.95119697)
 bones/4/rotation = Quaternion(-0.040505186, 0.01072962, -0.04643586, 0.99804205)
