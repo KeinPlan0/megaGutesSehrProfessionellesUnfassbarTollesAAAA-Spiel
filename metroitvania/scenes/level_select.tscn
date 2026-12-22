@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dc24bix3gpw2b"]
+
+[node name="LevelSelect" type="Node2D" unique_id=727411314]
+
+[node name="Control" type="Control" parent="." unique_id=318903307]
+layout_mode = 3
+anchors_preset = 0

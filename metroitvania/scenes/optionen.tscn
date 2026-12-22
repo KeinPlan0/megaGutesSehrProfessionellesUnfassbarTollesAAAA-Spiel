@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://dfeyhixkgj83t"]
+
+[ext_resource type="Script" uid="uid://onwfulwaicbr" path="res://scripts/optionen.gd" id="1_potj3"]
+
+[node name="Optionen" type="Control" unique_id=605482943]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_potj3")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1808324004]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -354.0
+offset_top = -55.0
+offset_right = -56.0
+offset_bottom = 55.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="Volume" type="Button" parent="VBoxContainer" unique_id=1220953103]
+layout_mode = 2
+text = "Volume"
+
+[node name="Back" type="Button" parent="VBoxContainer" unique_id=1427549426]
+layout_mode = 2
+text = "Back"
+
+[connection signal="pressed" from="VBoxContainer/Volume" to="." method="_on_volume_pressed"]
+[connection signal="pressed" from="VBoxContainer/Back" to="." method="_on_back_pressed"]
