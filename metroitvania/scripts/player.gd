@@ -217,7 +217,7 @@ func _handle_jumping(delta: float) -> void:
 
 	if jump_buffer_timer > 0.0:
 		var can_wall_jump := wall_coyote_timer > 0.0 and not is_on_floor() and wall_normal_x != last_wall_side
-		if can_wall_jump and (on_climbable_wall or air_jumps == 0):
+		if can_wall_jump:
 			_wall_jump()
 		elif coyote_timer > 0.0:
 			_ground_jump()
