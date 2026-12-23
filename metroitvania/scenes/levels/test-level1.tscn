@@ -2,8 +2,9 @@
 
 [ext_resource type="PackedScene" uid="uid://kqpjw6katlld" path="res://scenes/camera_rig.tscn" id="1_bp6vu"]
 [ext_resource type="PackedScene" uid="uid://brvl15i3ewqle" path="res://scenes/player.tscn" id="2_s7wjh"]
-[ext_resource type="PackedScene" uid="uid://dk8i5dxtemm4c" path="res://scenes/world.tscn" id="3_s7wjh"]
+[ext_resource type="PackedScene" uid="uid://dvom0xxrgljoy" path="res://scenes/world.tscn" id="3_s7wjh"]
 [ext_resource type="PackedScene" path="res://scenes/laser.tscn" id="4_laser"]
+[ext_resource type="PackedScene" uid="uid://f3suytx6pahx" path="res://scenes/pause_menu.tscn" id="5_wdcd6"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_secy6"]
 
@@ -303,3 +304,5 @@ transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 9, -34, -0.3, 0)
 
 [node name="Laser2" parent="." unique_id=655852210 instance=ExtResource("4_laser")]
 transform = Transform3D(1, 0, 0, 0, 4, 0, 0, 0, 1, -29, 0.5, 0)
+
+[node name="PauseMenu" parent="." unique_id=914795683 instance=ExtResource("5_wdcd6")]

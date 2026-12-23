@@ -1,7 +1,51 @@
 [gd_scene format=3 uid="uid://dc24bix3gpw2b"]
 
-[node name="LevelSelect" type="Node2D" unique_id=727411314]
+[ext_resource type="Script" uid="uid://bpb4so6jc85kd" path="res://scripts/level_select.gd" id="1_3shnc"]
+[ext_resource type="PackedScene" uid="uid://dfi5mvt3euw26" path="res://scenes/levels/level.tscn" id="2_2epne"]
+[ext_resource type="PackedScene" uid="uid://b1xxgmxohhkht" path="res://scenes/levels/test-level1.tscn" id="3_rif6e"]
 
-[node name="Control" type="Control" parent="." unique_id=318903307]
+[node name="Level Select" type="Control" unique_id=1885987527]
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3shnc")
+scene = Array[PackedScene]([ExtResource("2_2epne"), ExtResource("3_rif6e")])
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=618365877]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -88.0
+offset_top = -38.0
+offset_right = 88.0
+offset_bottom = 38.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 37
+alignment = 1
+
+[node name="Level 1" type="Button" parent="HBoxContainer" unique_id=661366705]
+layout_mode = 2
+text = "Level 1"
+
+[node name="Level 2" type="Button" parent="HBoxContainer" unique_id=1293358864]
+layout_mode = 2
+text = "Level 2"
+
+[node name="Back" type="Button" parent="." unique_id=124071365]
+layout_mode = 0
+offset_left = 517.0
+offset_top = 381.0
+offset_right = 638.0
+offset_bottom = 438.0
+text = "Back"
+
+[connection signal="pressed" from="HBoxContainer/Level 1" to="." method="_on_level_1_pressed"]
+[connection signal="pressed" from="HBoxContainer/Level 2" to="." method="_on_level_2_pressed"]
+[connection signal="pressed" from="Back" to="." method="_on_back_pressed"]
