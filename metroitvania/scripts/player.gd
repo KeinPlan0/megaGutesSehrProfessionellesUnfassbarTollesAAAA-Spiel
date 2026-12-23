@@ -1,14 +1,7 @@
 extends CharacterBody3D
 class_name Player
-
-# Horizontal movement
-const SPEED := 10.0
-const CROUCH_SPEED := 5.0
-const ACCELERATION := 100.0
-const DECELERATION := 100.0
-const DRAG := 5.0
+# General Player Stats
 const SPEED_CEILING := 50.0
-const KILL_PLANE_Y := -50.0
 
 # Jumping
 const JUMP_VELOCITY := 18.0
@@ -16,13 +9,6 @@ const MAX_AIR_JUMPS := 1
 const COYOTE_TIME := 0.1
 const JUMP_BUFFER_TIME := 0.15
 const DEFAULT_GRAVITY_MULTIPLIER := 3.0
-
-# Sliding
-const MIN_SLIDE_SPEED := 6.0
-const SLIDE_FRICTION := 4.0
-const SLIDE_GRAVITY_MULTIPLIER := 3.0
-const SLIDE_BOOST := 2.5
-const SLIDE_TERMINAL_SPEED := 36.0
 
 # Crouching
 const STAND_HEIGHT := 2.0
@@ -44,6 +30,8 @@ const TURN_SPEED := 12.0
 const DUST_MIN_SPEED := 0.5
 const SLIDE_DUST_MULT := 5.0
 
+# Kill Player
+const KILL_PLANE_Y := -50.0
 
 @export_group("Ability Toggles")
 @export var enable_ground_jumps := true
@@ -54,7 +42,7 @@ const SLIDE_DUST_MULT := 5.0
 @export var enable_stomp := true
 
 #-------------------------------------------------------------------------------
-#Grapple Link
+# Systems
 const GrappleSystem := preload("res://scripts/player/grapple_system.gd")
 var grapple := GrappleSystem.new(self)
 var is_grappling: bool:
@@ -62,6 +50,9 @@ var is_grappling: bool:
 
 func _end_grapple() -> void:
 	grapple.end()
+
+const MovementSystem := preload("res://scripts/player/movement_system.gd")
+var movement := MovementSystem.new(self)
 
 #-------------------------------------------------------------------------------
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
@@ -114,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	if not is_grappling:
 		var input_axis := Input.get_axis("move_left", "move_right")
 		var wants_crouch := Input.is_action_pressed("crouch")
-		_handle_horizontal_movement(delta, input_axis, wants_crouch)
+		movement.update(delta, input_axis, wants_crouch)
 
 	_handle_stomp()
 
@@ -172,7 +163,6 @@ func _update_floor_state(delta: float) -> void:
 		last_wall_side = 0.0
 		jump_buffer_waited = false
 		stunned = false
-
 
 func _update_wall_jump_state(delta: float) -> void:
 	if not is_on_wall():
@@ -268,74 +258,6 @@ func _air_jump() -> void:
 func _consume_jump_buffer() -> void:
 	jump_buffer_timer = 0.0
 	jump_buffer_waited = false
-
-
-func _handle_horizontal_movement(delta: float, input_axis: float, wants_crouch: bool) -> void:
-	var downhill_x := 0.0
-	var slide_pull_x := 0.0
-	if is_on_floor():
-		var along_x := _gravity_along_floor().x
-		downhill_x = along_x * gravity_multiplier
-		slide_pull_x = along_x * SLIDE_GRAVITY_MULTIPLIER
-
-	if is_sliding and not enable_slides:
-		is_sliding = false
-
-	_try_start_slide(wants_crouch, downhill_x)
-
-	if is_sliding:
-		_apply_slide(delta, downhill_x, slide_pull_x, wants_crouch)
-	else:
-		_apply_normal_movement(delta, input_axis, wants_crouch)
-
-
-func _gravity_along_floor() -> Vector3:
-	var gravity := get_gravity()
-	var normal := get_floor_normal()
-	return gravity - normal * gravity.dot(normal)
-
-
-func _try_start_slide(wants_crouch: bool, downhill_x: float) -> void:
-	if not enable_slides or not wants_crouch or not is_on_floor() or is_sliding:
-		return
-	var moving_fast := absf(velocity.x) > MIN_SLIDE_SPEED
-	var on_steep_slope := absf(downhill_x) > SLIDE_FRICTION
-	if not (moving_fast or on_steep_slope):
-		return
-	is_sliding = true
-	is_crouching = true
-	if moving_fast and absf(velocity.x) <= SPEED:
-		velocity.x *= SLIDE_BOOST
-
-
-func _apply_slide(delta: float, downhill_x: float, slide_pull_x: float, wants_crouch: bool) -> void:
-	var pull := slide_pull_x
-	if signf(pull) == signf(velocity.x):
-		pull *= 1.0 - clampf(absf(velocity.x) / SLIDE_TERMINAL_SPEED, 0.0, 1.0)
-	velocity.x += pull * delta
-	velocity.x = move_toward(velocity.x, 0.0, SLIDE_FRICTION * delta)
-	velocity.z = 0.0
-
-	var current_horiz_speed := Vector2(velocity.x, velocity.z).length()
-	var slowed_down := current_horiz_speed <= CROUCH_SPEED and absf(downhill_x) <= SLIDE_FRICTION
-	if slowed_down or not is_on_floor() or not wants_crouch:
-		is_sliding = false
-		is_crouching = wants_crouch
-
-
-func _apply_normal_movement(delta: float, input_axis: float, wants_crouch: bool) -> void:
-	is_crouching = wants_crouch
-	if not stunned:
-		if is_on_floor():
-			var target_speed := CROUCH_SPEED if is_crouching else SPEED
-			var target_x := input_axis * target_speed
-			var overspeed := absf(velocity.x) > absf(target_x) and signf(velocity.x) == signf(input_axis) and input_axis != 0.0
-			var accel := DRAG if overspeed else (DECELERATION if input_axis == 0.0 else ACCELERATION)
-
-			velocity.x = move_toward(velocity.x, target_x, accel * delta)
-		elif wall_jump_lock_timer <= 0.0 and input_axis != 0.0 and (signf(velocity.x) != signf(input_axis) or absf(velocity.x) < SPEED):
-			velocity.x = move_toward(velocity.x, input_axis * SPEED, ACCELERATION * delta)
-	velocity.z = 0.0
 
 
 func _handle_stomp() -> void:

@@ -33,6 +33,12 @@ collision_bounce = 1.0
 
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=339369695 groups=["player"]]
 script = ExtResource("1_3vyb7")
+enable_ground_jumps = null
+enable_air_jumps = null
+enable_wall_jumps = null
+enable_slides = null
+enable_grapple = null
+enable_stomp = null
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1114967880]
 shape = SubResource("CapsuleShape3D_2q6dc")

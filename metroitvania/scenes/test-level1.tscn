@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://kqpjw6katlld" path="res://scenes/camera_rig.tscn" id="1_bp6vu"]
 [ext_resource type="PackedScene" uid="uid://brvl15i3ewqle" path="res://scenes/player.tscn" id="2_s7wjh"]
-[ext_resource type="PackedScene" uid="uid://dk8i5dxtemm4c" path="res://scenes/world.tscn" id="3_s7wjh"]
+[ext_resource type="PackedScene" uid="uid://dvom0xxrgljoy" path="res://scenes/world.tscn" id="3_s7wjh"]
 [ext_resource type="PackedScene" path="res://scenes/laser.tscn" id="4_laser"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_secy6"]
@@ -18,7 +18,10 @@ albedo_color = Color(0.28627452, 0.30588236, 0.3372549, 1)
 target = NodePath("../CharacterBody3D")
 
 [node name="CharacterBody3D" parent="." unique_id=339369695 instance=ExtResource("2_s7wjh")]
+enable_ground_jumps = true
 enable_air_jumps = false
+enable_wall_jumps = true
+enable_slides = true
 enable_grapple = false
 enable_stomp = false
 
