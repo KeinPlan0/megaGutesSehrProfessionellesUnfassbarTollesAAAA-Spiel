@@ -9,7 +9,8 @@ func _ready() -> void:
 
 func _on_play_pressed() -> void:
 	hide()
-	gunter.play("play")
+	gunter.play("slide lvlselect")
+	await get_tree().create_timer(0.5).timeout
 	
 	levelselect.show()
 	

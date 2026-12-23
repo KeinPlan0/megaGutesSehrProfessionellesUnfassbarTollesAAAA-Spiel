@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://dc24bix3gpw2b"]
 
 [ext_resource type="Script" uid="uid://bpb4so6jc85kd" path="res://scripts/level_select.gd" id="1_3shnc"]
-[ext_resource type="PackedScene" uid="uid://dfi5mvt3euw26" path="res://scenes/levels/level.tscn" id="2_2epne"]
-[ext_resource type="PackedScene" uid="uid://b1xxgmxohhkht" path="res://scenes/levels/test-level1.tscn" id="3_rif6e"]
 
 [node name="Level Select" type="Control" unique_id=1885987527]
 layout_mode = 3
@@ -12,7 +10,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_3shnc")
-scene = Array[PackedScene]([ExtResource("2_2epne"), ExtResource("3_rif6e")])
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=618365877]
 layout_mode = 1
