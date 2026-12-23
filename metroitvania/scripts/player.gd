@@ -1,4 +1,5 @@
 extends CharacterBody3D
+class_name Player
 
 # Horizontal movement
 const SPEED := 10.0
@@ -39,24 +40,6 @@ const FLOOR_SNAP_LENGTH := 1.0
 
 const TURN_SPEED := 12.0
 
-# Grappling Hook
-const GRAPPLE_RANGE := 14.0
-const GRAPPLE_START_SPEED := 12.0
-const GRAPPLE_MAX_SPEED := 20.0
-const GRAPPLE_ACCELERATION := 70.0
-const GRAPPLE_MAX_TIME := 3.0
-
-const GRAPPLE_WINDOW_START := 8.0
-const GRAPPLE_WINDOW_END := 4.0
-
-const GRAPPLE_WINDOW_CUE := 12.0
-const GRAPPLE_PERFECT_MULT := 1.4
-const GRAPPLE_FUMBLE_MULT := 0.4
-const GRAPPLE_HEADROOM_RATE := 0.75
-const GRAPPLE_BEAM_RADIUS := 0.05
-const GRAPPLE_BEAM_COLOR := Color(1.0, 0.9, 0.6)
-
-
 # Particles
 const DUST_MIN_SPEED := 0.5
 const SLIDE_DUST_MULT := 5.0
@@ -70,6 +53,17 @@ const SLIDE_DUST_MULT := 5.0
 @export var enable_grapple := true
 @export var enable_stomp := true
 
+#-------------------------------------------------------------------------------
+#Grapple Link
+const GrappleSystem := preload("res://scripts/player/grapple_system.gd")
+var grapple := GrappleSystem.new(self)
+var is_grappling: bool:
+	get: return grapple.is_grappling
+
+func _end_grapple() -> void:
+	grapple.end()
+
+#-------------------------------------------------------------------------------
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
 var stunned := false
 var spawn_position: Vector3
@@ -90,12 +84,6 @@ var on_climbable_wall := false
 var jump_buffer_timer := 0.0
 var jump_buffer_waited := false
 
-var is_grappling := false
-var grapple_target: Node3D = null
-var grapple_timer := 0.0
-var grapple_speed := 0.0
-var grapple_beam: MeshInstance3D
-
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var visuals: Node3D = $Node3D
 @onready var animation_player: AnimationPlayer = $"Node3D/run-loop/AnimationPlayer"
@@ -110,14 +98,13 @@ func _ready() -> void:
 	spawn_position = global_position
 	collision_shape.shape = collision_shape.shape.duplicate()
 	floor_snap_length = FLOOR_SNAP_LENGTH
-	grapple_beam = _create_grapple_beam()
+	grapple.create_beam()
 
 
 func _physics_process(delta: float) -> void:
 	if global_position.y < KILL_PLANE_Y:
 		die()
-	_update_grapple(delta)
-	_update_grapple_beam()
+	grapple.update(delta)
 	if not is_grappling:
 		_apply_gravity(delta)
 	_update_floor_state(delta)
@@ -381,127 +368,3 @@ func _apply_crouch_shape() -> void:
 
 func _can_stand_up() -> bool:
 	return not test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT))
-
-
-func _los_clear_to(target: Vector3) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(global_position, target)
-	query.exclude = [get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	return hit.is_empty()
-
-func _find_grapple_point() -> Node3D:
-	var best: Node3D = null
-	var best_dist := GRAPPLE_RANGE
-	for point in get_tree().get_nodes_in_group("grapple_points"):
-		var dist := global_position.distance_to(point.global_position)
-		if dist < best_dist and _los_clear_to(point.global_position):
-			best = point
-			best_dist = dist
-	return best
-
-func _update_grapple(delta: float) -> void:
-	if not is_grappling:
-		if enable_grapple and Input.is_action_just_pressed("grapple"):
-			var point := _find_grapple_point()
-			if point != null:
-				_start_grapple(point)
-		return
-
-	if not enable_grapple:
-		_release_grapple(1.0)
-		return
-
-	grapple_timer += delta
-	if not is_instance_valid(grapple_target) \
-			or grapple_timer > GRAPPLE_MAX_TIME \
-			or not _los_clear_to(grapple_target.global_position):
-		_release_grapple(1.0)
-		return
-
-	var to_target := grapple_target.global_position - global_position
-	var distance := Vector2(to_target.x, to_target.y).length()
-	_update_point_fx(distance <= GRAPPLE_WINDOW_CUE, distance <= GRAPPLE_WINDOW_START)
-
-	if distance <= GRAPPLE_WINDOW_END:
-		_release_grapple(GRAPPLE_FUMBLE_MULT)
-		return
-
-	if Input.is_action_just_released("grapple"):
-		var perfect := distance <= GRAPPLE_WINDOW_START
-		_release_grapple(GRAPPLE_PERFECT_MULT if perfect else 1.0)
-		return
-
-	var pull_dir := Vector3(to_target.x, to_target.y, 0.0).normalized()
-	grapple_speed = minf(grapple_speed + GRAPPLE_ACCELERATION * delta, maxf(GRAPPLE_MAX_SPEED, grapple_speed))
-	velocity = pull_dir * grapple_speed
-
-func _update_point_fx(in_cue: bool, in_window: bool) -> void:
-	if is_instance_valid(grapple_target) and grapple_target.has_method("set_window_state"):
-		grapple_target.set_window_state(in_cue, in_window)
-
-func _update_grapple_beam() -> void:
-	if not is_grappling or not is_instance_valid(grapple_target):
-		grapple_beam.visible = false
-		return
-	var from := collision_shape.global_position
-	var to := grapple_target.global_position
-	var distance := from.distance_to(to)
-	grapple_beam.visible = distance > 0.01
-	if not grapple_beam.visible:
-		return
-	grapple_beam.global_position = (from + to) * 0.5
-	grapple_beam.look_at(to, Vector3.BACK)
-	grapple_beam.rotate_object_local(Vector3.RIGHT, PI / 2.0)
-	grapple_beam.scale = Vector3(1.0, distance, 1.0)
-
-func _start_grapple(point: Node3D) -> void:
-	is_grappling = true
-	grapple_target = point
-	grapple_timer = 0.0
-	var to_point := point.global_position - global_position
-	var pull_dir := Vector3(to_point.x, to_point.y, 0.0).normalized()
-	grapple_speed = clampf(velocity.dot(pull_dir), GRAPPLE_START_SPEED, SPEED_CEILING)
-	is_sliding = false
-	is_crouching = false
-	stunned = false
-	air_jumps = MAX_AIR_JUMPS
-
-
-func _release_grapple(mult: float) -> void:
-	if is_instance_valid(grapple_target):
-		var to_target := grapple_target.global_position - global_position
-		var distance := Vector2(to_target.x, to_target.y).length()
-		var pull_dir := Vector3(to_target.x, to_target.y, 0.0).normalized()
-		var launch := grapple_speed * mult
-		if mult > 1.0:
-			var full_gain := grapple_speed * (GRAPPLE_PERFECT_MULT - 1.0)
-			var headroom := SPEED_CEILING - grapple_speed
-			launch = grapple_speed + minf(full_gain, headroom * GRAPPLE_HEADROOM_RATE)
-		velocity = pull_dir * launch
-		if mult == GRAPPLE_FUMBLE_MULT and grapple_target.has_method("flash_fail"):
-			grapple_target.flash_fail()
-		print("grapple release mult=", mult, " dist=", snappedf(distance, 0.1), " speed=", snappedf(velocity.length(), 0.1))
-	_end_grapple()
-
-
-func _end_grapple() -> void:
-	_update_point_fx(false, false)
-	is_grappling = false
-	grapple_target = null
-	grapple_timer = 0.0
-
-func _create_grapple_beam() -> MeshInstance3D:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = GRAPPLE_BEAM_RADIUS
-	mesh.bottom_radius = GRAPPLE_BEAM_RADIUS
-	mesh.height = 1.0
-	mesh.radial_segments = 8
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = GRAPPLE_BEAM_COLOR
-	mesh.material = material
-	var beam := MeshInstance3D.new()
-	beam.mesh = mesh
-	beam.visible = false
-	add_child(beam)
-	return beam
