@@ -32,8 +32,15 @@ func _on_restart_pressed() -> void:
 	get_tree().reload_current_scene()
 
 func _on_quit_pressed() -> void:
+	get_tree().quit()
+
+func _on_back_to_menu_pressed() -> void:
+	
+	$AnimationPlayer.play("blackout")
+	await get_tree().create_timer(1).timeout
 	resume()
 	get_tree().change_scene_to_file("res://scenes/main_menu_scene.tscn")
+
 
 func _process(delta):
 	testEsc()
