@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dfeyhixkgj83t"]
 
-[ext_resource type="Script" uid="uid://onwfulwaicbr" path="res://scripts/optionen.gd" id="1_potj3"]
+[ext_resource type="Script" uid="uid://onwfulwaicbr" path="res://scripts/optionen.gd" id="1_f86l0"]
 
 [node name="Optionen" type="Control" unique_id=605482943]
 layout_mode = 3
@@ -9,7 +9,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_potj3")
+script = ExtResource("1_f86l0")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1808324004]
 layout_mode = 1
@@ -31,9 +31,30 @@ alignment = 1
 layout_mode = 2
 text = "Volume"
 
+[node name="Speedrun Timer" type="CheckButton" parent="VBoxContainer" unique_id=1363050420]
+layout_mode = 2
+button_pressed = true
+text = "Speedrun Timer
+"
+
+[node name="Einheit" type="OptionButton" parent="VBoxContainer" unique_id=485943897]
+layout_mode = 2
+selected = 0
+allow_reselect = true
+item_count = 4
+popup/item_0/text = "Sekunden/Minuten"
+popup/item_0/id = 0
+popup/item_1/text = "Murger/Pommes"
+popup/item_1/id = 1
+popup/item_2/text = "Merz Amtzeit"
+popup/item_2/id = 2
+popup/item_3/text = "MicroCenturies"
+popup/item_3/id = 3
+
 [node name="Back" type="Button" parent="VBoxContainer" unique_id=1427549426]
 layout_mode = 2
 text = "Back"
 
 [connection signal="pressed" from="VBoxContainer/Volume" to="." method="_on_volume_pressed"]
+[connection signal="toggled" from="VBoxContainer/Speedrun Timer" to="." method="_on_speedrun_timer_toggled"]
 [connection signal="pressed" from="VBoxContainer/Back" to="." method="_on_back_pressed"]

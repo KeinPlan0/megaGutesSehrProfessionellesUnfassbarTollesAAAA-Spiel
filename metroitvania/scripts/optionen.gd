@@ -15,3 +15,10 @@ func _on_back_pressed() -> void:
 	await get_tree().create_timer(1).timeout
 	mainmenu.show()
 	
+
+
+func _on_speedrun_timer_toggled(toggled_on: bool) -> void:
+	if toggled_on == true:
+		$VBoxContainer/Einheit.disabled = false
+	elif toggled_on != true:
+		$VBoxContainer/Einheit.disabled = true
