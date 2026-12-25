@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://dvom0xxrgljoy"]
 
+[ext_resource type="PackedScene" uid="uid://8sh6b3n7ammg" path="res://scenes/UI/timer.tscn" id="1_rwgxs"]
+[ext_resource type="PackedScene" uid="uid://f3suytx6pahx" path="res://scenes/UI/pause_menu.tscn" id="2_4wyf3"]
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rd3vj"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
 ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -21,3 +24,9 @@ environment = SubResource("Environment_w7c3h")
 transform = Transform3D(-2.4481825e-08, -0.49999934, -0.8660258, -0.8660253, -0.433013, 0.2499997, -0.50000006, 0.7500003, -0.4330121, 0, 49, 0)
 light_energy = 0.605
 shadow_enabled = true
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1781511181]
+
+[node name="Timer" parent="CanvasLayer" unique_id=1815723600 instance=ExtResource("1_rwgxs")]
+
+[node name="PauseMenu" parent="CanvasLayer" unique_id=914795683 instance=ExtResource("2_4wyf3")]
