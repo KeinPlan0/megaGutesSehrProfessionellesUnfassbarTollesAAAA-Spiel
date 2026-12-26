@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://08ush4w2rkvc"]
 
 [ext_resource type="PackedScene" uid="uid://dmnps4d6dg62q" path="res://Animation/run-loop.glb" id="2_7hcs8"]
-[ext_resource type="PackedScene" uid="uid://dfeyhixkgj83t" path="res://scenes/UI/optionen.tscn" id="2_sb6w7"]
-[ext_resource type="PackedScene" uid="uid://dpi454xllagnl" path="res://scenes/UI/main_menu.tscn" id="3_yj20m"]
-[ext_resource type="PackedScene" uid="uid://dc24bix3gpw2b" path="res://scenes/UI/level_select.tscn" id="4_sb6w7"]
+[ext_resource type="PackedScene" uid="uid://dfeyhixkgj83t" path="res://scenes/ui/options.tscn" id="2_sb6w7"]
+[ext_resource type="PackedScene" uid="uid://dpi454xllagnl" path="res://scenes/ui/main_menu.tscn" id="3_yj20m"]
+[ext_resource type="PackedScene" uid="uid://dc24bix3gpw2b" path="res://scenes/ui/level_select.tscn" id="4_sb6w7"]
 
 [sub_resource type="Animation" id="Animation_ekxnf"]
 length = 0.001

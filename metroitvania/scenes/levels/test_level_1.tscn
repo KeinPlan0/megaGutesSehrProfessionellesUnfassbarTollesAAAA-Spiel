@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://b1xxgmxohhkht"]
 
-[ext_resource type="PackedScene" uid="uid://kqpjw6katlld" path="res://scenes/camera_rig.tscn" id="1_bp6vu"]
-[ext_resource type="PackedScene" uid="uid://brvl15i3ewqle" path="res://scenes/player.tscn" id="2_s7wjh"]
-[ext_resource type="PackedScene" uid="uid://dvom0xxrgljoy" path="res://scenes/world.tscn" id="3_s7wjh"]
-[ext_resource type="PackedScene" path="res://scenes/laser.tscn" id="4_laser"]
+[ext_resource type="PackedScene" uid="uid://kqpjw6katlld" path="res://scenes/world/camera_rig.tscn" id="1_bp6vu"]
+[ext_resource type="PackedScene" uid="uid://brvl15i3ewqle" path="res://scenes/player/player.tscn" id="2_s7wjh"]
+[ext_resource type="PackedScene" uid="uid://dvom0xxrgljoy" path="res://scenes/world/world.tscn" id="3_s7wjh"]
+[ext_resource type="PackedScene" path="res://scenes/world/laser.tscn" id="4_laser"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_secy6"]
 

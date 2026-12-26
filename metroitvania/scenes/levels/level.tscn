@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://dfi5mvt3euw26"]
 
-[ext_resource type="PackedScene" uid="uid://brvl15i3ewqle" path="res://scenes/player.tscn" id="1_2q6dc"]
-[ext_resource type="PackedScene" uid="uid://kqpjw6katlld" path="res://scenes/camera_rig.tscn" id="2_mx8sn"]
-[ext_resource type="PackedScene" uid="uid://s070bor5s2je" path="res://scenes/grapple_point.tscn" id="3_mx8sn"]
-[ext_resource type="PackedScene" uid="uid://b8noms07up2bx" path="res://scenes/UI/debug_ui.tscn" id="3_w8frs"]
-[ext_resource type="PackedScene" uid="uid://dvom0xxrgljoy" path="res://scenes/world.tscn" id="5_ppgk2"]
+[ext_resource type="PackedScene" uid="uid://brvl15i3ewqle" path="res://scenes/player/player.tscn" id="1_2q6dc"]
+[ext_resource type="PackedScene" uid="uid://kqpjw6katlld" path="res://scenes/world/camera_rig.tscn" id="2_mx8sn"]
+[ext_resource type="PackedScene" uid="uid://s070bor5s2je" path="res://scenes/world/grapple_point.tscn" id="3_mx8sn"]
+[ext_resource type="PackedScene" uid="uid://b8noms07up2bx" path="res://scenes/ui/debug_ui.tscn" id="3_w8frs"]
+[ext_resource type="PackedScene" uid="uid://dvom0xxrgljoy" path="res://scenes/world/world.tscn" id="5_ppgk2"]
 
 [sub_resource type="Curve" id="Curve_klq6b"]
 _data = [Vector2(0.49802375, 0.53246754), 0.0, 0.0, 0, 0]

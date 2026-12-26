@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dfeyhixkgj83t"]
 
-[ext_resource type="Script" uid="uid://onwfulwaicbr" path="res://scripts/optionen.gd" id="1_f86l0"]
+[ext_resource type="Script" uid="uid://onwfulwaicbr" path="res://scripts/ui/options.gd" id="1_f86l0"]
 
 [node name="Optionen" type="Control" unique_id=605482943]
 layout_mode = 3

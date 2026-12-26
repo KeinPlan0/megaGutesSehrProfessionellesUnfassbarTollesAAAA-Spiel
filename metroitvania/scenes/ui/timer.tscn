@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://8sh6b3n7ammg"]
 
-[ext_resource type="Script" uid="uid://bljsy7ni7n1pt" path="res://timer.gd" id="1_srplv"]
+[ext_resource type="Script" uid="uid://bljsy7ni7n1pt" path="res://scripts/ui/timer.gd" id="1_srplv"]
 
 [node name="Timer" type="Control" unique_id=1815723600]
 layout_mode = 3

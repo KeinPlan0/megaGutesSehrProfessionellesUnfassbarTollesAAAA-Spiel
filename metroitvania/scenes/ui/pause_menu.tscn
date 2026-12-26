@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://f3suytx6pahx"]
 
-[ext_resource type="Script" uid="uid://b8xrxn057ay1k" path="res://scripts/pause_menu.gd" id="1_myx47"]
+[ext_resource type="Script" uid="uid://b8xrxn057ay1k" path="res://scripts/ui/pause_menu.gd" id="1_myx47"]
 [ext_resource type="Shader" uid="uid://84jimh8uep6v" path="res://Shader/pause_menu.gdshader" id="1_n87rw"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_uahpa"]
