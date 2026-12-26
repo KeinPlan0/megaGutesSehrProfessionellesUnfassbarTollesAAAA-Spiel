@@ -7,10 +7,8 @@ const FLOOR_SNAP_LENGTH := 1.0
 const TURN_SPEED := 12.0
 
 # Jumping
-const JUMP_VELOCITY := 18.0
 const MAX_AIR_JUMPS := 1
 const COYOTE_TIME := 0.1
-const JUMP_BUFFER_TIME := 0.15
 const DEFAULT_GRAVITY_MULTIPLIER := 3.0
 
 # Crouching
@@ -53,11 +51,17 @@ var wall_normal_x := 0.0
 var wall_jump_lock_timer := 0.0
 var last_wall_side := 0.0
 
-var jump_buffer_timer := 0.0
-var jump_buffer_waited := false
-
 const WallSystem := preload("res://scripts/player/wall_system.gd")
 var wall := WallSystem.new(self)
+
+func wall_jump() -> void:
+	wall.wall_jump()
+#-------------------------------------------------------------------------------
+# Jump System
+const JumpSystem := preload("res://scripts/player/jump_system.gd")
+var jump := JumpSystem.new(self)
+
+
 #-------------------------------------------------------------------------------
 
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
@@ -66,6 +70,8 @@ var spawn_position: Vector3
 
 var coyote_timer := 0.0
 var air_jumps := MAX_AIR_JUMPS
+var jump_buffer_timer := 0.0
+var jump_buffer_waited := false
 var is_crouching := false
 var is_sliding := false
 var is_wall_sliding := false
@@ -99,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	_update_floor_state(delta)
 
 	wall.update(delta)
-	_handle_jumping(delta)
+	jump.update(delta)
 
 	if not is_grappling:
 		var input_axis := Input.get_axis("move_left", "move_right")
@@ -164,63 +170,14 @@ func _update_floor_state(delta: float) -> void:
 		stunned = false
 
 
+func consume_jump_buffer() -> void:
+	jump_buffer_timer = 0.0
+	jump_buffer_waited = false
 
-func _handle_jumping(delta: float) -> void:
-	var wall_ahead_x := _probe_wall_ahead()
-
-	if Input.is_action_just_pressed("jump"):
-		jump_buffer_timer = JUMP_BUFFER_TIME
-		jump_buffer_waited = false
-	else:
-		jump_buffer_timer -= delta
-
-	if jump_buffer_timer > 0.0:
-		var can_wall_jump := wall_coyote_timer > 0.0 and not is_on_floor() and wall_normal_x != last_wall_side
-		if can_wall_jump:
-			wall.wall_jump()
-		elif coyote_timer > 0.0:
-			_ground_jump()
-		elif air_jumps > 0 and (wall_ahead_x == 0.0 or wall_ahead_x == last_wall_side):
-			_air_jump()
-		elif wall_ahead_x != 0.0:
-			jump_buffer_waited = true
-	elif jump_buffer_waited and air_jumps > 0:
-		_air_jump()
 
 func _enable_particles() -> void:
 	runParticles.emitting = is_on_floor() and absf(velocity.x) > DUST_MIN_SPEED
 	runParticles.amount_ratio = 1.0 if is_sliding else 1.0 / SLIDE_DUST_MULT
-
-func _probe_wall_ahead() -> float:
-	if is_on_floor() or wall_coyote_timer > 0.0 or velocity.x == 0.0:
-		return 0.0
-	var probe_x := absf(velocity.x) * JUMP_BUFFER_TIME
-	if test_move(global_transform, Vector3(signf(velocity.x) * probe_x, 0.0, 0.0)):
-		return -signf(velocity.x)
-	return 0.0
-
-
-
-func _ground_jump() -> void:
-	if not enable_ground_jumps:
-		return
-	velocity.y = JUMP_VELOCITY
-	coyote_timer = 0.0
-	consume_jump_buffer()
-
-
-func _air_jump() -> void:
-	if not enable_air_jumps:
-		return
-	velocity.y = JUMP_VELOCITY
-	air_jumps -= 1
-	end_grapple()
-	consume_jump_buffer()
-
-
-func consume_jump_buffer() -> void:
-	jump_buffer_timer = 0.0
-	jump_buffer_waited = false
 
 
 func _handle_stomp() -> void:
