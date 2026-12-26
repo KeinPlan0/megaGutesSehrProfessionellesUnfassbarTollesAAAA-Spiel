@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://scripts/laser.gd" id="1_laser"]
+[ext_resource type="Script" path="res://scripts/world/laser.gd" id="1_laser"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_laser"]
 albedo_color = Color(0.55, 0.06, 0.1, 1)

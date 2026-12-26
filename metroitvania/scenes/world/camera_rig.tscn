@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://kqpjw6katlld"]
 
-[ext_resource type="Script" uid="uid://cseny6yqog1i" path="res://scripts/camera_rig.gd" id="1_txy7i"]
+[ext_resource type="Script" uid="uid://cseny6yqog1i" path="res://scripts/world/camera_rig.gd" id="1_txy7i"]
 
 [node name="CameraRig" type="Node3D" unique_id=587600557]
 script = ExtResource("1_txy7i")

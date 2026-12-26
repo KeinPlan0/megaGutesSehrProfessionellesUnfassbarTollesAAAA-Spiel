@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dvom0xxrgljoy"]
 
-[ext_resource type="PackedScene" uid="uid://8sh6b3n7ammg" path="res://scenes/UI/timer.tscn" id="1_rwgxs"]
-[ext_resource type="PackedScene" uid="uid://f3suytx6pahx" path="res://scenes/UI/pause_menu.tscn" id="2_4wyf3"]
+[ext_resource type="PackedScene" uid="uid://8sh6b3n7ammg" path="res://scenes/ui/timer.tscn" id="1_rwgxs"]
+[ext_resource type="PackedScene" uid="uid://f3suytx6pahx" path="res://scenes/ui/pause_menu.tscn" id="2_4wyf3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rd3vj"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
