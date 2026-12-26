@@ -21,6 +21,33 @@ tracks/0/keys = {
 "update": 0,
 "values": [0.0]
 }
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Black:color")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0, 0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_myx47"]
+resource_name = "blackout"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Black:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0, 0, 0, 0), Color(0, 0, 0, 1)]
+}
 
 [sub_resource type="Animation" id="Animation_5d2l8"]
 resource_name = "blur"
@@ -41,6 +68,7 @@ tracks/0/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_7l7mv"]
 _data = {
 &"RESET": SubResource("Animation_kukqi"),
+&"blackout": SubResource("Animation_myx47"),
 &"blur": SubResource("Animation_5d2l8")
 }
 
@@ -62,6 +90,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Black" type="ColorRect" parent="." unique_id=414240787]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0)
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=487715976]
 layout_mode = 1
@@ -90,13 +128,18 @@ text = "Resume"
 layout_mode = 2
 text = "Restart"
 
-[node name="Quit" type="Button" parent="PanelContainer/VBoxContainer" unique_id=89808894]
+[node name="Back to Menu" type="Button" parent="PanelContainer/VBoxContainer" unique_id=903795263]
 layout_mode = 2
 text = "Back to Menu"
+
+[node name="Quit" type="Button" parent="PanelContainer/VBoxContainer" unique_id=89808894]
+layout_mode = 2
+text = "Quit"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=856667617]
 libraries/ = SubResource("AnimationLibrary_7l7mv")
 
 [connection signal="pressed" from="PanelContainer/VBoxContainer/Resume" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="PanelContainer/VBoxContainer/Restart" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Back to Menu" to="." method="_on_back_to_menu_pressed"]
 [connection signal="pressed" from="PanelContainer/VBoxContainer/Quit" to="." method="_on_quit_pressed"]

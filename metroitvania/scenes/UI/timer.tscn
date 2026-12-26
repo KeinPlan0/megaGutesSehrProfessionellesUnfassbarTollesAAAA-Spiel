@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://8sh6b3n7ammg"]
+
+[ext_resource type="Script" uid="uid://bljsy7ni7n1pt" path="res://timer.gd" id="1_srplv"]
+
+[node name="Timer" type="Control" unique_id=1815723600]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_srplv")
+
+[node name="Panel" type="Panel" parent="." unique_id=602761055]
+modulate = Color(0.19328539, 0.70381826, 0.17636168, 1)
+self_modulate = Color(1, 1, 1, 0.4)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+offset_right = 116.0
+grow_vertical = 0
+
+[node name="Minutes" type="Label" parent="Panel" unique_id=295457278]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 1.0
+offset_right = 41.0
+offset_bottom = 36.0
+text = "01:"
+horizontal_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 25
+
+[node name="Seconds" type="Label" parent="Panel" unique_id=856384828]
+layout_mode = 0
+offset_left = 43.0
+offset_top = 1.0
+offset_right = 77.0
+offset_bottom = 36.0
+text = "00:"
+horizontal_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 25
+
+[node name="Msec" type="Label" parent="Panel" unique_id=719045144]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 1.0
+offset_right = 113.0
+offset_bottom = 36.0
+text = "00"
+horizontal_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 25

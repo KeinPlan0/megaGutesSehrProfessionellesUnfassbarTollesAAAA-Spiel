@@ -1,6 +1,7 @@
 extends Control
 @onready var gunter : AnimationPlayer = $"../AnimationPlayer"
 @onready var optionen : Control = $"../Optionen"
+@onready var levelselect : Control = $"../Level Select"
 
 func _ready() -> void:
 	gunter.play("RESET")
@@ -8,9 +9,12 @@ func _ready() -> void:
 
 func _on_play_pressed() -> void:
 	hide()
-	gunter.play("play")
-	await get_tree().create_timer(1.3).timeout
-	get_tree().change_scene_to_file("res://scenes/level.tscn")
+	gunter.play("slide lvlselect")
+	await get_tree().create_timer(0.5).timeout
+	
+	levelselect.show()
+	
+	
 	
 
 func _on_options_pressed() -> void:
