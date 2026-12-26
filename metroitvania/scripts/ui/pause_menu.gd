@@ -39,7 +39,7 @@ func _on_back_to_menu_pressed() -> void:
 	$AnimationPlayer.play("blackout")
 	await get_tree().create_timer(1).timeout
 	resume()
-	get_tree().change_scene_to_file("res://scenes/main_menu_scene.tscn")
+	get_tree().change_scene_to_file("res://scenes/ui/main_menu_scene.tscn")
 
 
 func _process(delta):
