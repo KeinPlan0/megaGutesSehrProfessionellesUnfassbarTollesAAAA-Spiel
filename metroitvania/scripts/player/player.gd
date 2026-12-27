@@ -1,23 +1,15 @@
 extends CharacterBody3D
 class_name Player
 
+#region Config
 # General Player Stats
 const SPEED_CEILING := 50.0
 const FLOOR_SNAP_LENGTH := 1.0
-const TURN_SPEED := 12.0
 
 # Jumping
 const MAX_AIR_JUMPS := 1
 const COYOTE_TIME := 0.1
 const DEFAULT_GRAVITY_MULTIPLIER := 3.0
-
-# Crouching
-const STAND_HEIGHT := 2.0
-const CROUCH_HEIGHT := 1.0
-
-# Particles
-const DUST_MIN_SPEED := 0.5
-const SLIDE_DUST_MULT := 5.0
 
 # Kill Player
 const KILL_PLANE_Y := -50.0
@@ -29,7 +21,9 @@ const KILL_PLANE_Y := -50.0
 @export var enable_slides := true
 @export var enable_grapple := true
 @export var enable_stomp := true
+#endregion
 
+#region Systems
 #-------------------------------------------------------------------------------
 # Grapple System
 const GrappleSystem := preload("res://scripts/player/grapple_system.gd")
@@ -61,9 +55,28 @@ func wall_jump() -> void:
 const JumpSystem := preload("res://scripts/player/jump_system.gd")
 var jump := JumpSystem.new(self)
 
+#-------------------------------------------------------------------------------
+# Crouch System
+const CrouchSystem := preload("res://scripts/player/crouch_system.gd")
+var crouch := CrouchSystem.new(self)
 
 #-------------------------------------------------------------------------------
+# Stomp System
+const StompSystem := preload("res://scripts/player/stomp_system.gd")
+var stomp := StompSystem.new(self)
 
+#-------------------------------------------------------------------------------
+# Animation System
+const AnimationSystem := preload("res://scripts/player/animation_system.gd")
+var animation := AnimationSystem.new(self)
+
+#-------------------------------------------------------------------------------
+# FX System
+const FXSystem := preload("res://scripts/player/fx_system.gd")
+var fx := FXSystem.new(self)
+#endregion
+
+#region State
 var gravity_multiplier := DEFAULT_GRAVITY_MULTIPLIER
 var stunned := false
 var spawn_position: Vector3
@@ -86,8 +99,10 @@ var is_wall_sliding := false
 
 @onready var stand_collision_y := collision_shape.position.y
 @onready var stand_visuals_y := visuals.position.y
-@onready var runParticles : GPUParticles3D = $"GPUParticles3D"
+@onready var run_particles: GPUParticles3D = $"GPUParticles3D"
+#endregion
 
+#region Main Loop
 func _ready() -> void:
 	add_to_group("player")
 	spawn_position = global_position
@@ -112,29 +127,15 @@ func _physics_process(delta: float) -> void:
 		var wants_crouch := Input.is_action_pressed("crouch")
 		movement.update(delta, input_axis, wants_crouch)
 
-	_handle_stomp()
+	stomp.update()
 
-	_apply_crouch_shape()
+	crouch.update()
 	move_and_slide()
-	_update_animation()
-	_update_facing(delta)
-	_enable_particles()
+	animation.update(delta)
+	fx.update()
+#endregion
 
-func _update_animation() -> void:
-	if is_on_floor() and absf(velocity.x) > 0.5:
-		if not animation_player.is_playing():
-			animation_player.play("run")
-	else:
-		animation_player.pause()
-
-
-func _update_facing(delta: float) -> void:
-	var target_yaw := 0.0
-	if absf(velocity.x) > 0.5:
-		target_yaw = PI / 2.0 if velocity.x > 0.0 else -PI / 2.0
-	visuals.rotation.y = lerp_angle(visuals.rotation.y, target_yaw, minf(TURN_SPEED * delta, 1.0))
-
-
+#region API
 func die() -> void:
 	end_grapple()
 	velocity = Vector3.ZERO
@@ -153,6 +154,12 @@ func die() -> void:
 	get_tree().call_group("camera_rig", "snap_to_target")
 
 
+func consume_jump_buffer() -> void:
+	jump_buffer_timer = 0.0
+	jump_buffer_waited = false
+#endregion
+
+#region Helpers
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta * gravity_multiplier
@@ -168,45 +175,4 @@ func _update_floor_state(delta: float) -> void:
 		last_wall_side = 0.0
 		jump_buffer_waited = false
 		stunned = false
-
-
-func consume_jump_buffer() -> void:
-	jump_buffer_timer = 0.0
-	jump_buffer_waited = false
-
-
-func _enable_particles() -> void:
-	runParticles.emitting = is_on_floor() and absf(velocity.x) > DUST_MIN_SPEED
-	runParticles.amount_ratio = 1.0 if is_sliding else 1.0 / SLIDE_DUST_MULT
-
-
-func _handle_stomp() -> void:
-	if not enable_stomp or is_on_floor() or not Input.is_action_just_pressed("stomp"):
-		return
-	stunned = true
-	is_sliding = false
-	end_grapple()
-	velocity.x = 0.0
-	gravity_multiplier = DEFAULT_GRAVITY_MULTIPLIER * 2.0
-
-
-func _apply_crouch_shape() -> void:
-	var target_height := CROUCH_HEIGHT if is_crouching else STAND_HEIGHT
-	var capsule: CapsuleShape3D = collision_shape.shape
-	if not is_crouching and capsule.height == CROUCH_HEIGHT and not _can_stand_up():
-		target_height = CROUCH_HEIGHT
-	if capsule.height == target_height:
-		return
-	capsule.height = target_height
-
-	var crouched := target_height == CROUCH_HEIGHT
-	var offset := (CROUCH_HEIGHT - STAND_HEIGHT) / 2.0
-	var squash := CROUCH_HEIGHT / STAND_HEIGHT
-	collision_shape.position.y = stand_collision_y + (offset if crouched else 0.0)
-	visuals.scale = Vector3(1.0, squash, 1.0) if crouched else Vector3.ONE
-	# Squash around the model's feet so it stays grounded in both states.
-	visuals.position.y = stand_visuals_y + (model.position.y * (1.0 - squash) if crouched else 0.0)
-
-
-func _can_stand_up() -> bool:
-	return not test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT))
+#endregion
