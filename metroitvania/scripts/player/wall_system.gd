@@ -30,6 +30,13 @@ func update(delta: float) -> void:
 	player.wall_jump_lock_timer -= delta
 
 
+func reset() -> void:
+	player.wall_coyote_timer = 0.0
+	player.wall_jump_lock_timer = 0.0
+	player.last_wall_side = 0.0
+	player.is_wall_sliding = false
+
+
 func _update_wall_slide() -> void:
 	var holding_toward_wall := signf(Input.get_axis("move_left", "move_right")) == -player.wall_normal_x
 	player.is_wall_sliding = on_climbable_wall \

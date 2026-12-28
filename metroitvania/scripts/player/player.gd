@@ -137,20 +137,14 @@ func _physics_process(delta: float) -> void:
 
 #region API
 func die() -> void:
-	end_grapple()
 	velocity = Vector3.ZERO
 	global_position = spawn_position
-	is_sliding = false
-	is_crouching = false
 	stunned = false
-	is_wall_sliding = false
 	gravity_multiplier = DEFAULT_GRAVITY_MULTIPLIER
-	air_jumps = MAX_AIR_JUMPS
-	coyote_timer = 0.0
-	wall_coyote_timer = 0.0
-	wall_jump_lock_timer = 0.0
-	last_wall_side = 0.0
-	consume_jump_buffer()
+	end_grapple()
+	movement.reset()
+	wall.reset()
+	jump.reset()
 	get_tree().call_group("camera_rig", "snap_to_target")
 
 

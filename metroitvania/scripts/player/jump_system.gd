@@ -33,6 +33,13 @@ func update(delta: float) -> void:
 		_air_jump()
 
 
+func reset() -> void:
+	player.air_jumps = player.MAX_AIR_JUMPS
+	player.coyote_timer = 0.0
+	player.jump_buffer_timer = 0.0
+	player.jump_buffer_waited = false
+
+
 func _air_jump() -> void:
 	if not player.enable_air_jumps:
 		return

@@ -38,6 +38,11 @@ func update(delta: float, input_axis: float, wants_crouch: bool) -> void:
 		_apply_normal_movement(delta, input_axis, wants_crouch)
 
 
+func reset() -> void:
+	player.is_sliding = false
+	player.is_crouching = false
+
+
 func _gravity_along_floor() -> Vector3:
 	var gravity := player.get_gravity()
 	var normal := player.get_floor_normal()
